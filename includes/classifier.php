@@ -168,7 +168,7 @@ function classificarProduto(array $p, array $pesos): array
         $cluster = 'outros-animais';
         $kwMain = contemTermo($norm, ['hamster']) ? 'produtos para hamster' : (contemTermo($norm, ['coelho']) ? 'acessórios para coelhos' : 'produtos para roedores');
         $kwSec = ['produtos para roedores'];
-    } elseif (contemTermo($norm, ['fonte', 'bebedouro']) && ($isGato || contemTermo($norm, ['fonte agua', 'fonte de agua', 'fonte bebedouro', 'bebedouro automatico']))) {
+    } elseif (contemTermo($norm, ['fonte', 'bebedouro']) && ($isGato || contemTermo($norm, ['fonte agua', 'fonte de agua', 'fonte bebedouro', 'bebedouro fonte', 'bebedouro automatico', 'fonte inox', 'fonte eletrica', 'fonte pet']))) {
         $sub = ($tipoPet === 'cao') ? 'tecnologia-pet' : 'fontes-de-agua';
         $cluster = ($sub === 'fontes-de-agua') ? 'produtos-para-gatos' : 'tecnologia-pet';
         $kwMain = ($sub === 'fontes-de-agua') ? 'fonte de água para gatos' : 'bebedouro inteligente pet';

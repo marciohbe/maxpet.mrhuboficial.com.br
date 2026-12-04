@@ -17,33 +17,33 @@ url_path,tipo_pagina,indexavel,robots,canonical,titulo_referencia,produtos_ou_it
 /politica-de-privacidade,institucional,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/politica-de-privacidade,"Política de Privacidade",-
 /termos-de-uso,institucional,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/termos-de-uso,"Termos de Uso",-
 /contato,institucional,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/contato,Contato,-
-/categoria/alimentacao-e-petiscos,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/alimentacao-e-petiscos,"Alimentação e Petiscos",1474
-/categoria/higiene-e-cuidados,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/higiene-e-cuidados,"Higiene e Cuidados",1125
-/categoria/saude-e-bem-estar,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/saude-e-bem-estar,"Saúde e Bem-Estar",404
-/categoria/camas-e-passeio,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/camas-e-passeio,"Conforto, Camas e Passeio",990
-/categoria/brinquedos-pet,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/brinquedos-pet,"Brinquedos e Enriquecimento",1007
-/cachorros,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros,"Produtos para Cachorros em Oferta na Shopee | MaxPet",2773
-/cachorros/camas,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/camas,"Camas para Cachorro em Oferta na Shopee | MaxPet",337
-/cachorros/casinhas,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/casinhas,"Casinhas para Cachorro: Ofertas e Tamanhos | MaxPet",14
-/cachorros/coleiras,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/coleiras,"Coleiras para Cachorro: Ofertas na Shopee | MaxPet",213
-/cachorros/peitorais,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/peitorais,"Peitorais e Guias para Cachorro em Oferta | MaxPet",211
-/cachorros/brinquedos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/brinquedos,"Brinquedos para Cachorro: Mordedores e Bolinhas | MaxPet",926
-/cachorros/racoes,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/racoes,"Ração para Cachorro em Promoção na Shopee | MaxPet",96
-/cachorros/petiscos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/petiscos,"Petiscos e Biscoitos para Cachorro em Oferta | MaxPet",203
-/cachorros/tapetes-higienicos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/tapetes-higienicos,"Tapete Higiênico para Cachorro Barato | MaxPet",64
-/gatos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos,"Produtos para Gatos em Oferta na Shopee | MaxPet",3771
-/gatos/arranhadores,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/arranhadores,"Arranhadores para Gatos: Ofertas e Modelos | MaxPet",124
-/gatos/areia-higienica,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/areia-higienica,"Areia Higiênica para Gatos em Oferta | MaxPet",385
-/gatos/fontes-de-agua,hub_subcategoria,nao,"noindex, follow",https://www.maxpet.mrhuboficial.com.br/gatos/fontes-de-agua,"Fontes de Água para Gatos: Modelos e Preços | MaxPet",0
-/gatos/caixas-de-areia,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/caixas-de-areia,"Caixas de Areia para Gatos: Abertas e Fechadas | MaxPet",216
-/gatos/brinquedos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/brinquedos,"Brinquedos para Gatos: Varinhas, Túneis e Catnip | MaxPet",926
-/gatos/racoes,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/racoes,"Ração e Sachê para Gatos Castrados em Oferta | MaxPet",96
-/tecnologia-pet,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/tecnologia-pet,"Tecnologia Pet: Comedouros, Câmeras e Fontes | MaxPet",10
-/higiene-e-cuidados,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/higiene-e-cuidados,"Higiene e Cuidados Pet: Tosa, Limpeza e Banho | MaxPet",455
-/alimentacao,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/alimentacao,"Alimentação Pet: Rações, Sachês e Comedouros | MaxPet",1086
-/aves,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/aves,"Produtos para Aves: Gaiolas e Acessórios | MaxPet",79
-/aquarismo,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/aquarismo,"Aquarismo: Filtros, Bombas e Acessórios | MaxPet",40
-/roedores,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/roedores,"Produtos para Roedores: Hamster e Coelhos | MaxPet",67
+/categoria/alimentacao-e-petiscos,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/alimentacao-e-petiscos,"Alimentação e Petiscos",2644
+/categoria/higiene-e-cuidados,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/higiene-e-cuidados,"Higiene e Cuidados",2019
+/categoria/saude-e-bem-estar,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/saude-e-bem-estar,"Saúde e Bem-Estar",862
+/categoria/camas-e-passeio,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/camas-e-passeio,"Conforto, Camas e Passeio",2243
+/categoria/brinquedos-pet,categoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/categoria/brinquedos-pet,"Brinquedos e Enriquecimento",2239
+/cachorros,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros,"Produtos para Cachorros em Oferta na Shopee | MaxPet",5082
+/cachorros/camas,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/camas,"Camas para Cachorro em Oferta na Shopee | MaxPet",815
+/cachorros/casinhas,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/casinhas,"Casinhas para Cachorro: Ofertas e Tamanhos | MaxPet",58
+/cachorros/coleiras,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/coleiras,"Coleiras para Cachorro: Ofertas na Shopee | MaxPet",369
+/cachorros/peitorais,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/peitorais,"Peitorais e Guias para Cachorro em Oferta | MaxPet",261
+/cachorros/brinquedos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/brinquedos,"Brinquedos para Cachorro: Mordedores e Bolinhas | MaxPet",1486
+/cachorros/racoes,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/racoes,"Ração para Cachorro em Promoção na Shopee | MaxPet",263
+/cachorros/petiscos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/petiscos,"Petiscos e Biscoitos para Cachorro em Oferta | MaxPet",271
+/cachorros/tapetes-higienicos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/cachorros/tapetes-higienicos,"Tapete Higiênico para Cachorro Barato | MaxPet",122
+/gatos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos,"Produtos para Gatos em Oferta na Shopee | MaxPet",7435
+/gatos/arranhadores,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/arranhadores,"Arranhadores para Gatos: Ofertas e Modelos | MaxPet",257
+/gatos/areia-higienica,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/areia-higienica,"Areia Higiênica para Gatos em Oferta | MaxPet",743
+/gatos/fontes-de-agua,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/fontes-de-agua,"Fontes de Água para Gatos: Modelos e Preços | MaxPet",39
+/gatos/caixas-de-areia,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/caixas-de-areia,"Caixas de Areia para Gatos: Abertas e Fechadas | MaxPet",277
+/gatos/brinquedos,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/brinquedos,"Brinquedos para Gatos: Varinhas, Túneis e Catnip | MaxPet",1486
+/gatos/racoes,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/gatos/racoes,"Ração e Sachê para Gatos Castrados em Oferta | MaxPet",263
+/tecnologia-pet,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/tecnologia-pet,"Tecnologia Pet: Comedouros, Câmeras e Fontes | MaxPet",28
+/higiene-e-cuidados,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/higiene-e-cuidados,"Higiene e Cuidados Pet: Tosa, Limpeza e Banho | MaxPet",1017
+/alimentacao,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/alimentacao,"Alimentação Pet: Rações, Sachês e Comedouros | MaxPet",2104
+/aves,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/aves,"Produtos para Aves: Gaiolas e Acessórios | MaxPet",427
+/aquarismo,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/aquarismo,"Aquarismo: Filtros, Bombas e Acessórios | MaxPet",238
+/roedores,hub_subcategoria,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/roedores,"Produtos para Roedores: Hamster e Coelhos | MaxPet",206
 /guias/melhores-fontes-de-agua-para-gatos,editorial_guia,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/guias/melhores-fontes-de-agua-para-gatos,"Melhores fontes de água para gatos: como escolher",1
 /comparativos/comparativo-fontes-de-agua-para-gatos,editorial_comparativo,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/comparativos/comparativo-fontes-de-agua-para-gatos,"Comparativo de fontes de água para gatos: inox, plástico e sem fio",1
 /guias/areia-biodegradavel-ou-silica-qual-escolher,editorial_guia,sim,"index, follow",https://www.maxpet.mrhuboficial.com.br/guias/areia-biodegradavel-ou-silica-qual-escolher,"Areia biodegradável ou sílica: qual escolher?",1

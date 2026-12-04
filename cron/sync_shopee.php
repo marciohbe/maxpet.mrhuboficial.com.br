@@ -15,13 +15,17 @@
 declare(strict_types=1);
 
 $isCli = PHP_SAPI === 'cli';
-$opts = $isCli ? getopt('', ['token:', 'target::', 'max-pages::', 'limit::', 'daily-limit::']) : [];
+$opts = $isCli ? getopt('', ['token:', 'target::', 'add::', 'start-kw::', 'start-phase::', 'max-pages::', 'limit::', 'daily-limit::']) : [];
 $targetTotal = $isCli ? max(0, (int) ($opts['target'] ?? 0)) : 0;
+$addCount = $isCli ? max(0, (int) ($opts['add'] ?? 0)) : 0;
+$startKw = $isCli ? max(0, (int) ($opts['start-kw'] ?? 0)) : 0;
+$startPhase = $isCli ? max(0, (int) ($opts['start-phase'] ?? 0)) : 0;
 $dailyLimit = $isCli ? max(0, (int) ($opts['limit'] ?? ($opts['daily-limit'] ?? 0))) : 0;
-$maxPages = $isCli ? max(1, (int) ($opts['max-pages'] ?? ($targetTotal > 0 ? 15 : ($dailyLimit > 0 ? 3 : 1)))) : 1;
+$isBulk = ($targetTotal > 0 || $addCount > 0);
+$maxPages = $isCli ? max(1, (int) ($opts['max-pages'] ?? ($isBulk ? 12 : ($dailyLimit > 0 ? 3 : 1)))) : 1;
 
-set_time_limit(($targetTotal > 0 || $dailyLimit > 0) ? 300 : 180);
-ini_set('memory_limit', $targetTotal > 0 ? '512M' : '256M');
+set_time_limit($isBulk ? 0 : ($dailyLimit > 0 ? 300 : 180));
+ini_set('memory_limit', $isBulk ? '512M' : '256M');
 
 $inicio = microtime(true);
 $novos = 0;
@@ -86,6 +90,9 @@ function extraKeywordsPorCategoria(): array
             'churu gato', 'snack cachorro', 'osso natural cachorro', 'comedouro pet',
             'ração úmida gato', 'ração úmida cachorro', 'patê cachorro', 'patê gato',
             'ração granplus', 'ração formula natural', 'ração special dog', 'biscoito cachorro',
+            'ração biofresh', 'ração guabi natural', 'ração dog chow', 'ração cat chow',
+            'ração pro plan', 'ração quatree', 'ração origens', 'pasta malte gato',
+            'leite pet filhote', 'comedouro duplo inox',
         ],
         'higiene-e-cuidados' => [
             'tapete higiênico 30 unidades', 'tapete higiênico super seco', 'areia pipicat',
@@ -93,20 +100,30 @@ function extraKeywordsPorCategoria(): array
             'fralda cachorro', 'perfume pet', 'desinfetante pet', 'herbalvet',
             'limpa orelha pet', 'rasqueadeira pet', 'luva tira pelos', 'cata caca cachorro',
             'pá areia gato', 'caixa areia fechada gato', 'banheiro gato', 'hidratante patinhas pet',
+            'tapete higiênico 50 unidades', 'tapete higiênico 100 unidades', 'areia katbom',
+            'areia meau', 'máquina tosa kemei', 'soprador secador pet',
+            'shampoo neutro pet', 'banho a seco pet', 'creme dental cachorro', 'toalha mágica pet',
         ],
         'saude-e-bem-estar' => [
             'simparic', 'bravecto', 'nexgard', 'antipulgas pipeta', 'coleira seresto',
             'vermífugo drontal', 'probiótico pet', 'ômega 3 pet', 'suplemento articular pet',
             'colírio pet', 'pomada cicatrizante pet', 'tapete refrescante pet',
             'antipulgas revolution', 'advocate gato', 'frontline', 'condroitina pet',
-            'shampoo clorexidina pet', 'otológico pet',
+            'shampoo clorexidina pet', 'otológico pet', 'antipulgas credeli',
+            'vermífugo milbemax', 'vermífugo endogard', 'vermífugo canex',
+            'roupa cirúrgica cachorro', 'roupa cirúrgica gato', 'colar elizabetano gato',
         ],
         'camas-e-passeio' => [
             'cama pet', 'caminha cachorro grande', 'caminha gato', 'toca iglu gato',
             'arranhador torre gato', 'peitoral cachorro', 'guia retrátil', 'coleira gato',
-            'bebedouro automático pet', 'fonte água gato', 'mochila transporte pet',
-            'capa banco carro pet', 'grade portão pet', 'roupa cachorro', 'casaco pet',
-            'rede gato janela', 'prateleira gato', 'comedouro elevado pet',
+            'bebedouro automático pet', 'fonte água gato', 'fonte de água gato inox',
+            'fonte bebedouro gato', 'bebedouro fonte gato 2l', 'comedouro automático pet',
+            'alimentador automático cachorro', 'câmera pet wifi', 'rastreador gps cachorro',
+            'caixa areia autolimpante', 'mochila transporte pet', 'capa banco carro pet',
+            'grade portão pet', 'roupa cachorro', 'casaco pet', 'rede gato janela',
+            'prateleira gato', 'comedouro elevado pet', 'cama ortopédica cachorro',
+            'cama impermeável cachorro', 'colchonete cachorro grande', 'casinha cachorro plástico',
+            'peitoral h cachorro', 'cinto segurança pet carro', 'bebedouro portátil passeio',
         ],
         'brinquedos-pet' => [
             'brinquedo cachorro', 'brinquedo gato', 'bolinha cachorro', 'corda mordedor',
@@ -114,6 +131,12 @@ function extraKeywordsPorCategoria(): array
             'ratinho brinquedo gato', 'tapete lambedor pet', 'comedouro interativo pet',
             'frisbee cachorro', 'mordedor nylon cachorro', 'bolinha cravo cachorro',
             'catnip spray', 'brinquedo pena gato', 'kit brinquedos gato', 'kit brinquedos cachorro',
+            'gaiola calopsita', 'brinquedo calopsita', 'poleiro calopsita', 'viveiro pássaros',
+            'ração calopsita', 'filtro aquário', 'bomba submersa aquário',
+            'luminária led aquário', 'aquário betta', 'termostato aquário', 'decoração aquário',
+            'alimentador automático peixes', 'gaiola hamster', 'roda exercício hamster',
+            'cercado coelho', 'bebedouro coelho', 'feno coelho porquinho',
+            'arranhador sofá gato', 'graminha gato',
         ],
     ];
 }
@@ -121,6 +144,9 @@ function extraKeywordsPorCategoria(): array
 try {
     $cats = $pdo->query("SELECT * FROM categorias WHERE ativo = 1 ORDER BY ordem ASC")->fetchAll();
     $totalAtivos = (int) $pdo->query("SELECT COUNT(*) FROM produtos WHERE ativo = 1")->fetchColumn();
+    if ($addCount > 0) {
+        $targetTotal = $totalAtivos + $addCount;
+    }
 
     if ($targetTotal <= 0) {
         // --- Modo cron diário padrão (ou cota --limit=500) ---
@@ -155,10 +181,10 @@ try {
                     if ($cotaDia > 0 && $processadosDia >= $cotaDia) break;
                     $pageInfo = null;
                     try {
-                        // Prioriza ofertas AMS (comissão extra)
+                        // Preferência para comissão extra (AMS), mas também inclui produtos comuns sem comissão extra
                         $ofertasAms = shopeeBuscarOfertas($kw, $page, CRON_BATCH_SIZE, 2, true, $pageInfo);
-                        $ofertasGeral = ($page === 1 && count($ofertasAms) < 25)
-                            ? shopeeBuscarOfertas($kw, 1, CRON_BATCH_SIZE, 2, null)
+                        $ofertasGeral = ($page <= 2)
+                            ? shopeeBuscarOfertas($kw, $page, CRON_BATCH_SIZE, 2, null)
                             : [];
                         $ofertas = mergePreferindoExtra($ofertasAms, $ofertasGeral);
                     } catch (Throwable $e) {
@@ -193,7 +219,11 @@ try {
         $inativados = limparInativos($pdo);
     } else {
         // --- Modo carga em lote (ex.: 5000 produtos, sempre preferindo comissão extra) ---
-        cronLog("Iniciando carga em lote: meta={$targetTotal} produtos ativos (atuais={$totalAtivos}), maxPages={$maxPages}");
+        // Pré-carrega IDs já existentes no banco para pular duplicados sem queries repetidas
+        foreach ($pdo->query("SELECT item_id_shopee FROM produtos") as $rowEx) {
+            $vistoAgora[(int) $rowEx['item_id_shopee']] = true;
+        }
+        cronLog("Iniciando carga em lote: meta={$targetTotal} produtos ativos (atuais={$totalAtivos}, ja_no_banco=" . count($vistoAgora) . "), maxPages={$maxPages}");
         $extrasMap = extraKeywordsPorCategoria();
         $catQueues = [];
         foreach ($cats as $cat) {
@@ -206,28 +236,30 @@ try {
             ];
         }
 
-        // Fases em ordem estrita de preferência para comissão extra:
+        // Fases em ordem de preferência para comissão extra, sem excluir produtos sem comissão extra:
         // 1) isAMSOffer=true, sortType=2 (mais vendidos com comissão extra)
         // 2) isAMSOffer=true, sortType=5 (maior comissão extra)
-        // 3) isAMSOffer=true, sortType=1 (relevância com comissão extra)
-        // 4) isAMSOffer=null, sortType=5 (maior comissão geral — fallback se precisar completar meta)
-        // 5) isAMSOffer=null, sortType=2 (mais vendidos geral — último fallback)
+        // 3) isAMSOffer=null, sortType=2 (mais vendidos geral — traz também produtos comuns sem comissão extra)
+        // 4) isAMSOffer=null, sortType=5 (maior comissão geral)
+        // 5) isAMSOffer=null, sortType=1 (relevância geral)
         $fases = [
             ['label' => 'AMS mais vendidos (comissão extra)', 'ams' => true,  'sort' => 2, 'max_pages' => $maxPages],
-            ['label' => 'AMS maior comissão (comissão extra)', 'ams' => true,  'sort' => 5, 'max_pages' => min($maxPages, 8)],
-            ['label' => 'AMS relevância (comissão extra)',     'ams' => true,  'sort' => 1, 'max_pages' => min($maxPages, 6)],
-            ['label' => 'Geral maior comissão (fallback)',     'ams' => null,  'sort' => 5, 'max_pages' => min($maxPages, 8)],
-            ['label' => 'Geral mais vendidos (fallback)',      'ams' => null,  'sort' => 2, 'max_pages' => min($maxPages, 10)],
+            ['label' => 'AMS maior comissão (comissão extra)', 'ams' => true,  'sort' => 5, 'max_pages' => min($maxPages, 2)],
+            ['label' => 'Geral mais vendidos (inclui sem extra)', 'ams' => null, 'sort' => 2, 'max_pages' => $maxPages],
+            ['label' => 'Geral maior comissão (inclui sem extra)', 'ams' => null, 'sort' => 5, 'max_pages' => min($maxPages, 4)],
+            ['label' => 'Geral relevância (inclui sem extra)', 'ams' => null,  'sort' => 1, 'max_pages' => min($maxPages, 6)],
         ];
 
         $maxKws = max(array_map(fn($q) => count($q['keywords']), $catQueues));
 
-        foreach ($fases as $fase) {
+        foreach ($fases as $faseIdx => $fase) {
+            if ($faseIdx < $startPhase) continue;
             if ($totalAtivos >= $targetTotal) break;
             cronLog("=== Fase: {$fase['label']} | ativos={$totalAtivos}/{$targetTotal} ===");
 
+            $kwStart = ($faseIdx === 0 && $startKw > 0) ? $startKw : 0;
             // Round-robin por keyword entre as 5 categorias para manter distribuição equilibrada
-            for ($kwIdx = 0; $kwIdx < $maxKws; $kwIdx++) {
+            for ($kwIdx = $kwStart; $kwIdx < $maxKws; $kwIdx++) {
                 if ($totalAtivos >= $targetTotal) break;
 
                 foreach ($catQueues as $cq) {
