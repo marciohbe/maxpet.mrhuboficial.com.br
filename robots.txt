@@ -1,0 +1,53 @@
+# MaxPet — robots.txt
+# https://www.maxpet.mrhuboficial.com.br/robots.txt
+
+# Regra geral: libere o site, bloqueie áreas internas e busca/filtros
+User-agent: *
+Allow: /
+Disallow: /cron/
+Disallow: /admin/
+Disallow: /includes/
+Disallow: /config/
+Disallow: /busca
+Disallow: /*?q=
+Disallow: /*?preco=
+Disallow: /*?avaliacao=
+Disallow: /*?ordem=
+Disallow: /*?pagina=
+
+# Crawlers de busca
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Crawlers de IA / GEO — explicitamente liberados
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+Sitemap: https://www.maxpet.mrhuboficial.com.br/sitemap.xml

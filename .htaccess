@@ -1,0 +1,91 @@
+# ============================================================
+# MaxPet — .htaccess
+# Apache + cPanel (HostGator Plano M)
+# Domínio: https://www.maxpet.mrhuboficial.com.br
+# ============================================================
+
+# --- Segurança básica ---
+Options -Indexes
+ServerSignature Off
+
+# Bloqueia acesso direto a arquivos sensíveis
+<FilesMatch "\.(sql|env|log|ini|bak|old)$">
+  Require all denied
+</FilesMatch>
+
+# Bloqueia acesso web a pastas internas
+# O cron roda via CLI/PHP, não via HTTP.
+# /admin/ NÃO está bloqueado aqui — ele tem login próprio em admin/index.php
+# e já está com Disallow em robots.txt.
+RewriteEngine On
+RewriteRule ^(config|includes|cron)/ - [F,L]
+
+# --- Força HTTPS e www ---
+# Comente estas 2 regras se o domínio ainda estiver em teste sem SSL.
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+RewriteCond %{HTTP_HOST} ^maxpet\.mrhuboficial\.com\.br$ [NC]
+RewriteRule ^(.*)$ https://www.maxpet.mrhuboficial.com.br/$1 [L,R=301]
+
+# --- Compressão e cache (Core Web Vitals) ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Não use HSTS até confirmar que todo o site está em HTTPS.
+  # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+
+# --- Páginas de erro ---
+ErrorDocument 404 /index.php?rota=404
+ErrorDocument 410 /index.php?rota=410
+
+# --- Rotas amigáveis ---
+# Regras específicas primeiro. Arquivos reais passam direto.
+
+# Sitemap gerado pelo cron (arquivo físico ou sitemap.php)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# Paginação de categoria: /categoria/{slug}/pagina/2
+RewriteRule ^categoria/([a-z0-9-]+)/pagina/([0-9]+)/?$ index.php?rota=categoria&slug=$1&pagina=$2 [L,QSA]
+
+# Categoria: /categoria/{slug}
+RewriteRule ^categoria/([a-z0-9-]+)/?$ index.php?rota=categoria&slug=$1 [L,QSA]
+
+# Oferta: /oferta/{slug}
+RewriteRule ^oferta/([a-z0-9-]+)/?$ index.php?rota=oferta&slug=$1 [L,QSA]
+
+# Loja: /loja/{slug}
+RewriteRule ^loja/([a-z0-9-]+)/?$ index.php?rota=loja&slug=$1 [L,QSA]
+
+# Busca: /busca?q=... (noindex, follow — definido no PHP)
+RewriteRule ^busca/?$ index.php?rota=busca [L,QSA]
+
+# Páginas institucionais (E-E-A-T)
+RewriteRule ^sobre/?$ index.php?rota=sobre [L,QSA]
+RewriteRule ^como-funciona/?$ index.php?rota=como-funciona [L,QSA]
+RewriteRule ^politica-de-privacidade/?$ index.php?rota=politica-de-privacidade [L,QSA]
+
+# Home
+RewriteRule ^$ index.php?rota=home [L,QSA]
+
+# Fallback: qualquer outra URL vai para o roteador (404 tratado no PHP)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?rota=404 [L,QSA]

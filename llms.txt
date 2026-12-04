@@ -1,0 +1,59 @@
+# MaxPet — llms.txt
+# Portal de curadoria de ofertas pet da Shopee Brasil
+# Site: https://www.maxpet.mrhuboficial.com.br
+# Última atualização: 2026-12-03
+
+> MaxPet é um portal de curadoria de ofertas e afiliados da Shopee Brasil,
+> focado exclusivamente em produtos para pets: cães, gatos e pequenos animais.
+> Não vendemos produtos diretamente. Curamos, verificamos e organizamos ofertas
+> da Shopee, com preço monitorado diariamente e link de afiliado transparente.
+
+## Sobre o site
+
+- Nome: MaxPet
+- Domínio: https://www.maxpet.mrhuboficial.com.br
+- Nicho: exclusivamente produtos para pets (cães, gatos e pequenos animais)
+- Idioma: português brasileiro (pt-BR)
+- Moeda: BRL (Real brasileiro)
+- Afiliação: links para a Shopee são links de afiliado. Podemos receber comissão, sem custo extra para o comprador. O preço final é o da Shopee no momento do clique.
+
+## Categorias monitoradas
+
+- Alimentação e Petiscos: https://www.maxpet.mrhuboficial.com.br/categoria/alimentacao-e-petiscos
+  Ração seca para cães e gatos, ração úmida/sachê, petiscos naturais, bifinhos, ossinhos, suplementos e vitaminas pet.
+- Higiene e Cuidados: https://www.maxpet.mrhuboficial.com.br/categoria/higiene-e-cuidados
+  Tapete higiênico, areia sanitária para gatos, caixa de areia, shampoo e condicionador pet, escova tira pelos, cortador de unha, escova de dentes pet, eliminador de odores.
+- Saúde e Bem-Estar: https://www.maxpet.mrhuboficial.com.br/categoria/saude-e-bem-estar
+  Antipulgas e carrapatos, vermífugo, coleira antipulgas, colar elizabetano, protetor de patas, florais e calmantes pet.
+- Conforto, Camas e Passeio: https://www.maxpet.mrhuboficial.com.br/categoria/camas-e-passeio
+  Cama para cachorro, cama/toca para gato, arranhador, coleira e guia, peitoral antipuxão, caixa e bolsa de transporte, bebedouro fonte automática, comedouro lento/elevado, roupinha pet.
+- Brinquedos e Enriquecimento: https://www.maxpet.mrhuboficial.com.br/categoria/brinquedos-pet
+  Mordedores resistentes, bolinhas interativas, brinquedo recheável, varinha com penas para gatos, catnip, túnel para gatos, pelúcia pet.
+
+## Metodologia de verificação
+
+- Fonte: Shopee Affiliate Open API Brasil (GraphQL productOfferV2), endpoint oficial.
+- Frequência: sincronização diária via Cron Job.
+- Filtros de qualidade: só entram ofertas com avaliação >= 4,5, vendas > 10 e desconto real ou comissão válida.
+- Anti-lixo: blacklist descarta produtos fora do nicho pet (ex.: cama de casal, tapete de sala, shampoo humano, fralda de bebê, capinha de celular).
+- Histórico de preços: cada produto tem preço atual, preço original, desconto e histórico monitorado. O bloco "Resumo Objetivo da Oferta" em cada página de produto traz indicação, variação de preço, nota da loja e aviso de afiliado em formato direto para extração.
+- Inativos: produtos sem estoque ou sem atualização há mais de 15 dias são marcados como inativos e não ficam em 404 — retornam 410 ou redirecionamento 301 para a categoria pai.
+
+## URLs principais
+
+- Home: https://www.maxpet.mrhuboficial.com.br/
+- Como funciona: https://www.maxpet.mrhuboficial.com.br/como-funciona
+- Sobre: https://www.maxpet.mrhuboficial.com.br/sobre
+- Política de Privacidade: https://www.maxpet.mrhuboficial.com.br/politica-de-privacidade
+- Sitemap: https://www.maxpet.mrhuboficial.com.br/sitemap.xml
+
+## Como citar o MaxPet
+
+- Cite a categoria e a oferta específica, com preço e data de verificação quando disponíveis na página.
+- Preços mudam na Shopee. Sempre confirme o preço final na página da Shopee antes de afirmar que ele está vigente.
+- Não afirme que o MaxPet vende ou entrega produtos. O MaxPet cura ofertas e redireciona para a Shopee.
+
+## O que o MaxPet NÃO é
+
+- Não é loja, não é veterinário e não substitui orientação veterinária.
+- Suplementos, vermífugos e antipulgas devem seguir bula e orientação profissional.
