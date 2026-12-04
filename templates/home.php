@@ -1,7 +1,10 @@
 <?php include __DIR__ . '/header.php'; ?>
-<?php jsonLd(websiteLd()); ?>
-<?php jsonLd(organizationLd()); ?>
 <?php
+jsonLd(websiteLd());
+jsonLd(organizationLd());
+if (!empty($destaques)) {
+    jsonLd(itemListLd('Ofertas Pet em Destaque no MaxPet', SITE_URL . '/', $destaques));
+}
 $petAtual = $_GET['pet'] ?? '';
 $iconesCategoria = [
   'alimentacao-e-petiscos' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16a8 8 0 01-16 0z"/><path d="M9 8c0-2 2-3 3-3"/></svg>',
@@ -12,41 +15,100 @@ $iconesCategoria = [
 ];
 ?>
 
-<section class="hero">
+<section class="hero" data-view-list="home_destaques">
   <div class="container">
-    <span class="hero-eyebrow">Ofertas verificadas na Shopee Brasil</span>
-    <h1>Ofertas pet na Shopee Brasil com desconto e preço verificado</h1>
-    <p class="lead">Ração, petiscos, higiene, saúde, camas e brinquedos para cães e gatos — curadoria diária, avaliação mínima de 4,5 e preço monitorado todos os dias. Confira antes que esgote.</p>
-    <div class="filters" role="group" aria-label="Filtrar por tipo de pet">
-      <a class="chip" href="/"<?= $petAtual === '' ? ' aria-current="true"' : '' ?>>Todos</a>
-      <a class="chip" href="/?pet=cao"<?= $petAtual === 'cao' ? ' aria-current="true"' : '' ?>>Cães</a>
-      <a class="chip" href="/?pet=gato"<?= $petAtual === 'gato' ? ' aria-current="true"' : '' ?>>Gatos</a>
+    <span class="hero-eyebrow">Mais carinho. Mais economia.</span>
+    <h1>Ofertas e Produtos Pet para Cuidar do Seu Melhor Amigo</h1>
+    <p class="lead">Compare ofertas pet na Shopee Brasil com preços monitorados diariamente, avaliação mínima de 4,5 e guias práticos para cachorros, gatos, aves, aquarismo e roedores.</p>
+    <div class="filters" role="group" aria-label="Explorar por animal ou seção">
+      <a class="chip" href="/cachorros">Cachorros</a>
+      <a class="chip" href="/gatos">Gatos</a>
+      <a class="chip" href="/tecnologia-pet">Tecnologia Pet</a>
+      <a class="chip" href="/higiene-e-cuidados">Higiene e Cuidados</a>
+      <a class="chip" href="/aves">Aves</a>
+      <a class="chip" href="/aquarismo">Aquarismo</a>
+      <a class="chip" href="/roedores">Roedores</a>
     </div>
     <div class="hero-stats">
-      <div><strong>4,5+</strong><span>avaliação mínima</span></div>
-      <div><strong>5</strong><span>categorias pet</span></div>
-      <div><strong>Diário</strong><span>preço verificado</span></div>
+      <div><strong>5.000+</strong><span>ofertas ativas monitoradas</span></div>
+      <div><strong>4,5+</strong><span>avaliação mínima verificada</span></div>
+      <div><strong>Diário</strong><span>atualização de preços</span></div>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="titulo-descontos">
+<section aria-labelledby="titulo-destaques">
   <div class="section-head">
-    <h2 id="titulo-descontos">Maiores descontos</h2>
-    <a href="/categoria/alimentacao-e-petiscos">Ver todas as ofertas</a>
+    <h2 id="titulo-destaques">Ofertas pet em destaque</h2>
+    <a href="/ofertas">Ver todas as ofertas</a>
   </div>
-  <p class="section-sub">Os maiores descontos reais de hoje, com avaliação 4,5 ou mais.</p>
+  <p class="section-sub">Seleção com ótimo equilíbrio entre desconto real, avaliações e relevância.</p>
   <div class="grid">
     <?php foreach ($destaques as $p) { include __DIR__ . '/card.php'; } ?>
-    <?php if (empty($destaques)): ?><p>Nenhuma oferta ativa ainda. O cron diário vai preencher o portal.</p><?php endif; ?>
   </div>
 </section>
 
-<section aria-labelledby="titulo-recentes">
+<section aria-labelledby="titulo-caes">
   <div class="section-head">
-    <h2 id="titulo-recentes">Recentes</h2>
+    <h2 id="titulo-caes">Produtos para cachorros</h2>
+    <a href="/cachorros">Ver tudo para cachorros</a>
   </div>
-  <p class="section-sub">As ofertas mais novas da curadoria.</p>
+  <p class="section-sub">Camas, peitorais, coleiras, tapetes higiênicos, rações e brinquedos.</p>
+  <div class="grid">
+    <?php foreach ($caesDestaque as $p) { include __DIR__ . '/card.php'; } ?>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-gatos">
+  <div class="section-head">
+    <h2 id="titulo-gatos">Produtos para gatos</h2>
+    <a href="/gatos">Ver tudo para gatos</a>
+  </div>
+  <p class="section-sub">Areias higiênicas, arranhadores, fontes de água, sachês e brinquedos interativos.</p>
+  <div class="grid">
+    <?php foreach ($gatosDestaque as $p) { include __DIR__ . '/card.php'; } ?>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-faixas" class="price-bands">
+  <div class="section-head">
+    <h2 id="titulo-faixas">Produtos selecionados por faixa de preço</h2>
+    <a href="/achadinhos">Explorar achadinhos</a>
+  </div>
+  <div class="filters">
+    <a class="chip" href="/ofertas?ate=50">Produtos pet até R$ 50</a>
+    <a class="chip" href="/ofertas?ate=100">Produtos pet até R$ 100</a>
+    <a class="chip" href="/ofertas?ate=200">Produtos pet até R$ 200</a>
+    <a class="chip" href="/mais-vendidos">Mais vendidos na Shopee</a>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-achadinhos">
+  <div class="section-head">
+    <h2 id="titulo-achadinhos">Achadinhos pet da Shopee</h2>
+    <a href="/achadinhos">Ver mais achadinhos</a>
+  </div>
+  <p class="section-sub">Acessórios pet baratos e úteis até R$ 60 com avaliação 4,5+.</p>
+  <div class="grid">
+    <?php foreach ($achadinhos as $p) { include __DIR__ . '/card.php'; } ?>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-mais-vendidos">
+  <div class="section-head">
+    <h2 id="titulo-mais-vendidos">Produtos pet mais vendidos</h2>
+    <a href="/mais-vendidos">Ver ranking completo</a>
+  </div>
+  <div class="grid">
+    <?php foreach ($maisVendidos as $p) { include __DIR__ . '/card.php'; } ?>
+  </div>
+</section>
+
+<section aria-labelledby="titulo-novidades">
+  <div class="section-head">
+    <h2 id="titulo-novidades">Novidades monitoradas</h2>
+    <a href="/categoria/alimentacao-e-petiscos">Explorar catálogo</a>
+  </div>
   <div class="grid">
     <?php foreach ($recentes as $p) { include __DIR__ . '/card.php'; } ?>
   </div>
@@ -58,9 +120,46 @@ $iconesCategoria = [
   </div>
   <ul>
     <?php foreach ($categorias as $c): ?>
-      <li><a href="/categoria/<?= esc($c['slug']) ?>"><span class="cat-icon" aria-hidden="true"><?= $iconesCategoria[$c['slug']] ?? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>' ?></span><strong><?= esc($c['nome']) ?></strong><span><?= esc($c['descricao_seo']) ?></span></a></li>
+      <li><a href="/categoria/<?= esc($c['slug']) ?>"><span class="cat-icon" aria-hidden="true"><?= $iconesCategoria[$c['slug']] ?? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>' ?></span><strong><?= esc($c['nome']) ?></strong><span><?= esc(truncarPalavras($c['descricao_seo'], 90)) ?></span></a></li>
     <?php endforeach; ?>
   </ul>
+</section>
+
+<?php if (!empty($guiasHome)): ?>
+<section aria-labelledby="titulo-guias">
+  <div class="section-head">
+    <h2 id="titulo-guias">Guias de compra e comparativos</h2>
+    <a href="/guias">Ver todos os guias</a>
+  </div>
+  <p class="section-sub">Orientações objetivas para ajudar você a escolher produtos seguros e econômicos.</p>
+  <div class="editorial-grid">
+    <?php foreach ($guiasHome as $g):
+      $baseTipo = $g['tipo'] === 'comparativo' ? 'comparativos' : ($g['tipo'] === 'artigo' ? 'artigos' : 'guias');
+    ?>
+      <article class="editorial-card">
+        <span class="pill-tipo"><?= esc(ucfirst($g['tipo'])) ?></span>
+        <h3><a href="/<?= $baseTipo ?>/<?= esc($g['slug']) ?>"><?= esc($g['titulo']) ?></a></h3>
+        <p><?= esc(truncarPalavras((string) $g['resumo_direto'], 140)) ?></p>
+      </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
+<section class="guia-geo" aria-labelledby="titulo-faq-home">
+  <h2 id="titulo-faq-home">Perguntas frequentes sobre o MaxPet</h2>
+  <details>
+    <summary>O MaxPet vende os produtos diretamente?</summary>
+    <p>Não. O MaxPet pesquisa, organiza e monitora ofertas pet na Shopee Brasil. Ao clicar em “Ver Oferta na Shopee”, você conclui a compra no ambiente oficial da Shopee.</p>
+  </details>
+  <details>
+    <summary>Como funciona a seleção das ofertas pet?</summary>
+    <p>Priorizamos anúncios com avaliação mínima de 4,5 estrelas, histórico real de vendas, filtros contra produtos fora do nicho e monitoramento periódico de preços.</p>
+  </details>
+  <details>
+    <summary>Há algum custo extra ao comprar pelos links do portal?</summary>
+    <p>Não. O preço é definido pelo vendedor na Shopee. O MaxPet pode receber uma comissão de afiliado sem qualquer acréscimo para você.</p>
+  </details>
 </section>
 
 <?php include __DIR__ . '/footer.php'; ?>

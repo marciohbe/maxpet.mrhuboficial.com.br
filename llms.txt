@@ -42,10 +42,19 @@
 ## URLs principais
 
 - Home: https://www.maxpet.mrhuboficial.com.br/
-- Como funciona: https://www.maxpet.mrhuboficial.com.br/como-funciona
-- Sobre: https://www.maxpet.mrhuboficial.com.br/sobre
-- Política de Privacidade: https://www.maxpet.mrhuboficial.com.br/politica-de-privacidade
-- Sitemap: https://www.maxpet.mrhuboficial.com.br/sitemap.xml
+- Cachorros: https://www.maxpet.mrhuboficial.com.br/cachorros
+- Gatos: https://www.maxpet.mrhuboficial.com.br/gatos
+- Tecnologia Pet: https://www.maxpet.mrhuboficial.com.br/tecnologia-pet
+- Higiene e Cuidados: https://www.maxpet.mrhuboficial.com.br/higiene-e-cuidados
+- Alimentação: https://www.maxpet.mrhuboficial.com.br/alimentacao
+- Aves: https://www.maxpet.mrhuboficial.com.br/aves
+- Aquarismo: https://www.maxpet.mrhuboficial.com.br/aquarismo
+- Roedores: https://www.maxpet.mrhuboficial.com.br/roedores
+- Ofertas e Achadinhos: https://www.maxpet.mrhuboficial.com.br/ofertas | https://www.maxpet.mrhuboficial.com.br/achadinhos
+- Guias de Compra: https://www.maxpet.mrhuboficial.com.br/guias
+- Comparativos: https://www.maxpet.mrhuboficial.com.br/comparativos
+- Transparência: https://www.maxpet.mrhuboficial.com.br/como-funciona | https://www.maxpet.mrhuboficial.com.br/politica-editorial | https://www.maxpet.mrhuboficial.com.br/divulgacao-de-afiliados
+- Sitemap Index: https://www.maxpet.mrhuboficial.com.br/sitemap.xml
 
 ## Como citar o MaxPet
 

@@ -123,6 +123,9 @@ function tipoPetLabel(string $tipo): string
     return match ($tipo) {
         'cao' => 'Cães',
         'gato' => 'Gatos',
+        'aves' => 'Aves',
+        'aquarismo' => 'Aquarismo e Peixes',
+        'roedores' => 'Roedores',
         'pequenos' => 'Pequenos animais',
         default => 'Cães e gatos',
     };

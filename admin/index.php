@@ -95,7 +95,7 @@ $maioresDescontos = $pdo->query("
 <body>
 <header class="admin-top"><div class="container">
   <strong>🐾 Admin MaxPet</strong>
-  <nav><a href="/">Ver site</a> · <a href="/admin/?acao=sair">Sair</a></nav>
+  <nav><a href="/admin/">Dashboard</a> · <a href="/admin/seo.php">SEO &amp; GEO</a> · <a href="/">Ver site</a> · <a href="/admin/?acao=sair">Sair</a></nav>
 </div></header>
 <main class="admin container">
   <h1>Dashboard</h1>

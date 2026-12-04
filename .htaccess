@@ -1,27 +1,20 @@
 # ============================================================
 # MaxPet — .htaccess
 # Apache + cPanel (HostGator Plano M)
-# Domínio: https://www.maxpet.mrhuboficial.com.br
 # ============================================================
 
 # --- Segurança básica ---
 Options -Indexes
 ServerSignature Off
 
-# Bloqueia acesso direto a arquivos sensíveis
 <FilesMatch "\.(sql|env|log|ini|bak|old)$">
   Require all denied
 </FilesMatch>
 
-# Bloqueia acesso web a pastas internas
-# O cron roda via CLI/PHP, não via HTTP.
-# /admin/ NÃO está bloqueado aqui — ele tem login próprio em admin/index.php
-# e já está com Disallow em robots.txt.
 RewriteEngine On
-RewriteRule ^(config|includes|cron)/ - [F,L]
+RewriteRule ^(config|includes|cron|storage|tools)/ - [F,L]
 
 # --- Força HTTPS e www ---
-# Comente estas 2 regras se o domínio ainda estiver em teste sem SSL.
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
@@ -47,45 +40,54 @@ RewriteRule ^(.*)$ https://www.maxpet.mrhuboficial.com.br/$1 [L,R=301]
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
-  # Não use HSTS até confirmar que todo o site está em HTTPS.
-  # Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
 </IfModule>
 
 # --- Páginas de erro ---
 ErrorDocument 404 /index.php?rota=404
 ErrorDocument 410 /index.php?rota=410
 
-# --- Rotas amigáveis ---
-# Regras específicas primeiro. Arquivos reais passam direto.
-
-# Sitemap gerado pelo cron (arquivo físico ou sitemap.php)
+# --- Sitemaps (estático ou fallback dinâmico via sitemap.php) ---
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^sitemaps/([a-z0-9-]+)\.xml$ sitemap.php?shard=$1 [L]
 
-# Paginação de categoria: /categoria/{slug}/pagina/2
+# --- Rotas existentes preservadas ---
 RewriteRule ^categoria/([a-z0-9-]+)/pagina/([0-9]+)/?$ index.php?rota=categoria&slug=$1&pagina=$2 [L,QSA]
-
-# Categoria: /categoria/{slug}
 RewriteRule ^categoria/([a-z0-9-]+)/?$ index.php?rota=categoria&slug=$1 [L,QSA]
-
-# Oferta: /oferta/{slug}
 RewriteRule ^oferta/([a-z0-9-]+)/?$ index.php?rota=oferta&slug=$1 [L,QSA]
-
-# Loja: /loja/{slug}
 RewriteRule ^loja/([a-z0-9-]+)/?$ index.php?rota=loja&slug=$1 [L,QSA]
-
-# Busca: /busca?q=... (noindex, follow — definido no PHP)
 RewriteRule ^busca/?$ index.php?rota=busca [L,QSA]
 
-# Páginas institucionais (E-E-A-T)
-RewriteRule ^sobre/?$ index.php?rota=sobre [L,QSA]
-RewriteRule ^como-funciona/?$ index.php?rota=como-funciona [L,QSA]
-RewriteRule ^politica-de-privacidade/?$ index.php?rota=politica-de-privacidade [L,QSA]
+# --- Rotas semânticas SEO (Hubs e Subcategorias) ---
+RewriteRule ^cachorros/([a-z0-9-]+)/pagina/([0-9]+)/?$ index.php?rota=hub&path=/cachorros/$1&pagina=$2 [L,QSA]
+RewriteRule ^cachorros/([a-z0-9-]+)/?$ index.php?rota=hub&path=/cachorros/$1 [L,QSA]
+RewriteRule ^cachorros/pagina/([0-9]+)/?$ index.php?rota=hub&path=/cachorros&pagina=$1 [L,QSA]
+RewriteRule ^cachorros/?$ index.php?rota=hub&path=/cachorros [L,QSA]
 
-# Home
+RewriteRule ^gatos/([a-z0-9-]+)/pagina/([0-9]+)/?$ index.php?rota=hub&path=/gatos/$1&pagina=$2 [L,QSA]
+RewriteRule ^gatos/([a-z0-9-]+)/?$ index.php?rota=hub&path=/gatos/$1 [L,QSA]
+RewriteRule ^gatos/pagina/([0-9]+)/?$ index.php?rota=hub&path=/gatos&pagina=$1 [L,QSA]
+RewriteRule ^gatos/?$ index.php?rota=hub&path=/gatos [L,QSA]
+
+RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao)/pagina/([0-9]+)/?$ index.php?rota=hub&path=/$1&pagina=$2 [L,QSA]
+RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao)/?$ index.php?rota=hub&path=/$1 [L,QSA]
+
+# --- Coleções comerciais ---
+RewriteRule ^(ofertas|cupons|mais-vendidos|achadinhos)/pagina/([0-9]+)/?$ index.php?rota=colecao&colecao=$1&pagina=$2 [L,QSA]
+RewriteRule ^(ofertas|cupons|mais-vendidos|achadinhos)/?$ index.php?rota=colecao&colecao=$1 [L,QSA]
+
+# --- Guias, Comparativos e Artigos (GEO/AEO) ---
+RewriteRule ^(guias|comparativos|artigos)/([a-z0-9-]+)/?$ index.php?rota=editorial_detalhe&tipo=$1&slug=$2 [L,QSA]
+RewriteRule ^(guias|comparativos|artigos)/?$ index.php?rota=editorial_lista&tipo=$1 [L,QSA]
+
+# --- Páginas institucionais e transparência (E-E-A-T) ---
+RewriteRule ^(sobre|como-funciona|politica-de-privacidade|termos-de-uso|politica-editorial|divulgacao-de-afiliados|contato|como-selecionamos-produtos|como-atualizamos-precos)/?$ index.php?rota=$1 [L,QSA]
+
+# --- Home ---
 RewriteRule ^$ index.php?rota=home [L,QSA]
 
-# Fallback: qualquer outra URL vai para o roteador (404 tratado no PHP)
+# --- Fallback 404 ---
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php?rota=404 [L,QSA]

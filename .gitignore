@@ -1,0 +1,10 @@
+.env
+.env.*
+storage/
+sitemap.xml
+sitemaps/
+*.log
+*.lock
+*.sql.gz
+.DS_Store
+Thumbs.db

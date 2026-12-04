@@ -4,17 +4,26 @@ jsonLd(breadcrumbLd([
     ['name' => 'Home', 'url' => SITE_URL . '/'],
     ['name' => $cat['nome'], 'url' => $canonical],
 ]));
-// FAQ por categoria — vem do index.php via faqPorCategoria() (GEO).
-// Cada categoria tem 3 perguntas próprias, não genéricas.
 $faq = $faq ?? faqPorCategoria($cat['slug']);
 jsonLd(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faq)]);
 jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $cat['nome'], 'url' => $canonical, 'description' => $cat['descricao_seo']]);
+if (!empty($produtos)) {
+    jsonLd(itemListLd($cat['nome'], $canonical, $produtos));
+}
 ?>
 <nav class="breadcrumb" aria-label="Você está aqui"><a href="/">Home</a> / <?= esc($cat['nome']) ?></nav>
 <div class="section-head">
   <h1><?= esc($cat['nome']) ?></h1>
 </div>
 <p class="lead"><?= esc($cat['descricao_seo']) ?></p>
+
+<?php if (!empty($subcatsRel)): ?>
+<div class="filters subcat-pills" role="navigation" aria-label="Subcategorias de <?= esc($cat['nome']) ?>">
+  <?php foreach ($subcatsRel as $sc): ?>
+    <a class="chip" href="<?= esc($sc['url_path']) ?>"><?= esc($sc['nome']) ?></a>
+  <?php endforeach; ?>
+</div>
+<?php endif; ?>
 
 <form class="filters-bar" method="get">
   <label>Preço máx. <input type="number" name="preco_max" min="0" step="0.01" value="<?= esc($_GET['preco_max'] ?? '') ?>"></label>
@@ -27,6 +36,7 @@ jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' 
   </label>
   <label>Ordenar
     <select name="ordem">
+      <option value="comercial" <?= $ordem === 'comercial' ? 'selected' : '' ?>>Relevância</option>
       <option value="desconto" <?= $ordem === 'desconto' ? 'selected' : '' ?>>Maior desconto</option>
       <option value="preco-asc" <?= $ordem === 'preco-asc' ? 'selected' : '' ?>>Menor preço</option>
       <option value="avaliacao" <?= $ordem === 'avaliacao' ? 'selected' : '' ?>>Melhor avaliados</option>
@@ -36,16 +46,16 @@ jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' 
   <button type="submit">Filtrar</button>
 </form>
 
-<p class="results-count"><?= $total ?> ofertas encontradas</p>
-<div class="grid">
+<p class="results-count"><?= number_format($total, 0, ',', '.') ?> ofertas encontradas</p>
+<div class="grid" data-view-list="categoria_<?= esc($cat['slug']) ?>">
   <?php foreach ($produtos as $p) { include __DIR__ . '/card.php'; } ?>
   <?php if (empty($produtos)): ?><p>Nenhuma oferta nesta categoria ainda.</p><?php endif; ?>
 </div>
 
 <?php if ($totalPag > 1): ?>
-<nav class="pagination">
-  <?php for ($i = 1; $i <= $totalPag; $i++): ?>
-    <a href="/categoria/<?= esc($cat['slug']) ?>/pagina/<?= $i ?>" class="<?= $i === $pagina ? 'active' : '' ?>"><?= $i ?></a>
+<nav class="pagination" aria-label="Paginação">
+  <?php for ($i = 1; $i <= min($totalPag, 15); $i++): ?>
+    <a href="/categoria/<?= esc($cat['slug']) ?><?= $i > 1 ? '/pagina/' . $i : '' ?>" class="<?= $i === $pagina ? 'active' : '' ?>"><?= $i ?></a>
   <?php endfor; ?>
 </nav>
 <?php endif; ?>
@@ -53,6 +63,18 @@ jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' 
 <section class="guia-geo">
   <h2>Guia: <?= esc($cat['nome']) ?></h2>
   <p><?= nl2br(esc($cat['texto_guia_geo'])) ?></p>
+
+  <?php if (!empty($conteudosRel)): ?>
+  <h3>Guias e comparativos relacionados</h3>
+  <ul class="rel-links">
+    <?php foreach ($conteudosRel as $cr):
+      $baseTipo = $cr['tipo'] === 'comparativo' ? 'comparativos' : ($cr['tipo'] === 'artigo' ? 'artigos' : 'guias');
+    ?>
+      <li><a href="/<?= $baseTipo ?>/<?= esc($cr['slug']) ?>"><?= esc($cr['titulo']) ?></a></li>
+    <?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
+
   <h3>Perguntas frequentes</h3>
   <?php foreach ($faq as $f): ?>
     <details><summary><?= esc($f['q']) ?></summary><p><?= esc($f['a']) ?></p></details>

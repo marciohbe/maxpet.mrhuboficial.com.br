@@ -1,0 +1,132 @@
+id,keyword,normalized_keyword,cluster_slug,cluster_name,search_intent,search_volume,keyword_difficulty,cpc,metric_source,commercial_priority,target_url,status
+3,"ofertas pet","ofertas pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,99,/ofertas,active
+1,"produtos para pet","produtos para pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,98,/,active
+6,"produtos para cachorro","produtos para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,97,/cachorros,active
+7,"produtos para gatos","produtos para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,97,/gatos,active
+17,"melhores achadinhos pet da Shopee","melhores achadinhos pet da shopee",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,96,/achadinhos,active
+2,"produtos pet baratos","produtos pet baratos",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,95,/ofertas,active
+10,"produtos pet em promoção","produtos pet em promoc~ao",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,95,/ofertas,active
+30,"ração para cachorro em promoção","rac~ao para cachorro em promoc~ao",produtos-para-cachorros,"Produtos para Cachorros",transactional,,,,,95,/cachorros/racoes,active
+9,"achadinhos pet","achadinhos pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,94,/achadinhos,active
+15,"ofertas pet do dia","ofertas pet do dia",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,94,/ofertas,active
+29,"ração para cachorro","rac~ao para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,94,/cachorros/racoes,active
+41,"areia higiênica para gatos","areia higi^enica para gatos",produtos-para-gatos,"Produtos para Gatos",transactional,,,,,94,/gatos/areia-higienica,active
+14,"produtos pet com desconto","produtos pet com desconto",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,93,/ofertas,active
+25,"tapete higiênico para cachorro","tapete higi^enico para cachorro",produtos-para-cachorros,"Produtos para Cachorros",transactional,,,,,93,/cachorros/tapetes-higienicos,active
+44,"arranhador para gatos","arranhador para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,93,/gatos/arranhadores,active
+46,"fonte de água para gatos","fonte de 'agua para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,93,/gatos/fontes-de-agua,active
+51,"ração para gatos castrados","rac~ao para gatos castrados",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,93,/gatos/racoes,active
+123,"melhores fontes de água para gatos","melhores fontes de 'agua para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,93,/guias/melhores-fontes-de-agua-para-gatos,active
+131,"produtos pet mais vendidos na Shopee","produtos pet mais vendidos na shopee",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,93,/mais-vendidos,active
+5,"promoção pet shop","promoc~ao pet shop",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,92,/ofertas,active
+16,"produtos pet mais vendidos","produtos pet mais vendidos",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,92,/mais-vendidos,active
+21,"cama para cachorro","cama para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,92,/cachorros/camas,active
+45,"arranhador para gatos barato","arranhador para gatos barato",produtos-para-gatos,"Produtos para Gatos",transactional,,,,,92,/gatos/arranhadores,active
+8,"acessórios para pet","acess'orios para pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,91,/achadinhos,active
+24,"peitoral para cachorro","peitoral para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,91,/cachorros/peitorais,active
+27,"brinquedos para cachorro","brinquedos para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,91,/cachorros/brinquedos,active
+43,"areia para gatos barata","areia para gatos barata",produtos-para-gatos,"Produtos para Gatos",transactional,,,,,91,/gatos/areia-higienica,active
+52,"sachê para gatos","sach^e para gatos",produtos-para-gatos,"Produtos para Gatos",transactional,,,,,91,/gatos/racoes,active
+60,"tapete higiênico para pet","tapete higi^enico para pet",higiene-e-cuidados,"Higiene e Cuidados Pet",transactional,,,,,91,/higiene-e-cuidados,active
+127,"acessórios pet com desconto","acess'orios pet com desconto",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,91,/ofertas,active
+4,"pet shop online","pet shop online",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,90,/,active
+13,"descontos pet","descontos pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,90,/cupons,active
+20,"acessórios pet baratos","acess'orios pet baratos",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,90,/achadinhos,active
+23,"coleira para cachorro","coleira para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,90,/cachorros/coleiras,active
+47,"caixa de areia para gatos","caixa de areia para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,90,/gatos/caixas-de-areia,active
+49,"brinquedos para gatos","brinquedos para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,90,/gatos/brinquedos,active
+74,"ração para gatos barata","rac~ao para gatos barata",alimentacao-pet,"Alimentação Pet",transactional,,,,,90,/gatos/racoes,active
+84,"comedouro automático pet","comedouro autom'atico pet",tecnologia-pet,"Tecnologia Pet",commercial,,,,,90,/tecnologia-pet,active
+125,"onde comprar tapete higiênico barato","onde comprar tapete higi^enico barato",higiene-e-cuidados,"Higiene e Cuidados Pet",transactional,,,,,90,/cachorros/tapetes-higienicos,active
+11,"melhores produtos pet","melhores produtos pet",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,89,/mais-vendidos,active
+31,"petiscos para cachorro","petiscos para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,89,/cachorros/petiscos,active
+42,"areia biodegradável para gatos","areia biodegrad'avel para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,89,/gatos/areia-higienica,active
+64,"escova removedora de pelos","escova removedora de pelos",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,89,/higiene-e-cuidados,active
+75,"ração premium para cachorro","rac~ao premium para cachorro",alimentacao-pet,"Alimentação Pet",commercial,,,,,89,/alimentacao,active
+77,"ração para cachorro filhote","rac~ao para cachorro filhote",alimentacao-pet,"Alimentação Pet",commercial,,,,,89,/cachorros/racoes,active
+89,"fonte de água automática pet","fonte de 'agua autom'atica pet",tecnologia-pet,"Tecnologia Pet",commercial,,,,,89,/tecnologia-pet,active
+124,"melhores camas para cachorro custo-benefício","melhores camas para cachorro custo-benef'icio",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,89,/guias/como-escolher-uma-cama-para-cachorro,active
+129,"comparativo de fontes de água para gatos","comparativo de fontes de 'agua para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,89,/comparativos/comparativo-fontes-de-agua-para-gatos,active
+12,"pet shop barato online","pet shop barato online",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,88,/ofertas,active
+22,"casinha para cachorro","casinha para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,88,/cachorros/casinhas,active
+50,"brinquedos interativos para gatos","brinquedos interativos para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,88,/gatos/brinquedos,active
+65,"removedor de pelos pet","removedor de pelos pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,88,/higiene-e-cuidados,active
+76,"ração super premium","rac~ao super premium",alimentacao-pet,"Alimentação Pet",commercial,,,,,88,/alimentacao,active
+80,"kit de sachês para gatos","kit de sach^es para gatos",alimentacao-pet,"Alimentação Pet",transactional,,,,,88,/gatos/racoes,active
+85,"bebedouro inteligente pet","bebedouro inteligente pet",tecnologia-pet,"Tecnologia Pet",commercial,,,,,88,/tecnologia-pet,active
+130,"melhores acessórios para cachorro até 100 reais","melhores acess'orios para cachorro at'e 100 reais",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,88,/ofertas?ate=100,active
+18,"ofertas de produtos para animais","ofertas de produtos para animais",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",transactional,,,,,87,/ofertas,active
+28,"brinquedos interativos para cachorro","brinquedos interativos para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,87,/cachorros/brinquedos,active
+48,"caixa de areia autolimpante","caixa de areia autolimpante",tecnologia-pet,"Tecnologia Pet",commercial,,,,,87,/tecnologia-pet,active
+54,"comedouro automático para gatos","comedouro autom'atico para gatos",tecnologia-pet,"Tecnologia Pet",commercial,,,,,87,/tecnologia-pet,active
+62,"máquina de tosa para cachorro","m'aquina de tosa para cachorro",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,87,/higiene-e-cuidados,active
+68,"eliminador de odores pet","eliminador de odores pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,87,/higiene-e-cuidados,active
+78,"ração para gatos castrados 10kg","rac~ao para gatos castrados 10kg",alimentacao-pet,"Alimentação Pet",transactional,,,,,87,/gatos/racoes,active
+90,"brinquedo interativo para gatos","brinquedo interativo para gatos",tecnologia-pet,"Tecnologia Pet",commercial,,,,,87,/gatos/brinquedos,active
+126,"comedouro automático para gatos preço","comedouro autom'atico para gatos preco",tecnologia-pet,"Tecnologia Pet",transactional,,,,,87,/tecnologia-pet,active
+19,"produtos para animais domésticos","produtos para animais dom'esticos",ofertas-e-achadinhos,"Ofertas e Achadinhos Pet",commercial,,,,,86,/,active
+26,"tapete higiênico lavável","tapete higi^enico lav'avel",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,86,/cachorros/tapetes-higienicos,active
+53,"cama para gatos","cama para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,86,/gatos,active
+61,"shampoo para cachorro","shampoo para cachorro",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,86,/higiene-e-cuidados,active
+86,"câmera para monitorar pet","c^amera para monitorar pet",tecnologia-pet,"Tecnologia Pet",commercial,,,,,86,/tecnologia-pet,active
+94,"acessórios inteligentes para pets","acess'orios inteligentes para pets",tecnologia-pet,"Tecnologia Pet",commercial,,,,,86,/tecnologia-pet,active
+128,"caixa de areia autolimpante vale a pena","caixa de areia autolimpante vale a pena",tecnologia-pet,"Tecnologia Pet",informational,,,,,86,/guias/caixa-de-areia-autolimpante-vantagens-e-desvantagens,active
+33,"comedouro automático para cachorro","comedouro autom'atico para cachorro",tecnologia-pet,"Tecnologia Pet",commercial,,,,,85,/tecnologia-pet,active
+37,"caixa de transporte para cachorro","caixa de transporte para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,85,/cachorros,active
+71,"acessórios de higiene pet","acess'orios de higiene pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,85,/higiene-e-cuidados,active
+81,"comedouro lento para cachorro","comedouro lento para cachorro",alimentacao-pet,"Alimentação Pet",commercial,,,,,85,/alimentacao,active
+87,"rastreador GPS para cachorro","rastreador gps para cachorro",tecnologia-pet,"Tecnologia Pet",commercial,,,,,85,/tecnologia-pet,active
+32,"comedouro para cachorro","comedouro para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,84,/alimentacao,active
+34,"bebedouro automático para cachorro","bebedouro autom'atico para cachorro",tecnologia-pet,"Tecnologia Pet",commercial,,,,,84,/tecnologia-pet,active
+55,"mochila para transportar gato","mochila para transportar gato",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,84,/gatos,active
+59,"brinquedos para gatos de apartamento","brinquedos para gatos de apartamento",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,84,/gatos/brinquedos,active
+67,"cortador de unha pet","cortador de unha pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,84,/higiene-e-cuidados,active
+73,"produtos para limpeza pet","produtos para limpeza pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,84,/higiene-e-cuidados,active
+82,"comedouro elevado pet","comedouro elevado pet",alimentacao-pet,"Alimentação Pet",commercial,,,,,84,/alimentacao,active
+38,"acessórios para cachorro filhote","acess'orios para cachorro filhote",produtos-para-cachorros,"Produtos para Cachorros",informational,,,,,83,/guias/o-que-comprar-para-um-cachorro-filhote,active
+58,"acessórios para gatos filhotes","acess'orios para gatos filhotes",produtos-para-gatos,"Produtos para Gatos",informational,,,,,83,/guias/o-que-comprar-antes-de-adotar-um-gato,active
+63,"máquina de tosa profissional","m'aquina de tosa profissional",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,83,/higiene-e-cuidados,active
+70,"kit banho e tosa","kit banho e tosa",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,83,/higiene-e-cuidados,active
+79,"biscoitos para cachorro","biscoitos para cachorro",alimentacao-pet,"Alimentação Pet",commercial,,,,,83,/cachorros/petiscos,active
+91,"alimentador automático com câmera","alimentador autom'atico com c^amera",tecnologia-pet,"Tecnologia Pet",commercial,,,,,83,/tecnologia-pet,active
+36,"roupa para cachorro","roupa para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,82,/cachorros,active
+57,"nichos para gatos","nichos para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,82,/gatos,active
+66,"removedor de pelos de roupas","removedor de pelos de roupas",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,82,/higiene-e-cuidados,active
+69,"lenço umedecido pet","lenco umedecido pet",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,82,/higiene-e-cuidados,active
+83,"acessórios para alimentação pet","acess'orios para alimentac~ao pet",alimentacao-pet,"Alimentação Pet",commercial,,,,,82,/alimentacao,active
+88,"coleira inteligente para cachorro","coleira inteligente para cachorro",tecnologia-pet,"Tecnologia Pet",commercial,,,,,82,/tecnologia-pet,active
+56,"túnel para gatos","t'unel para gatos",produtos-para-gatos,"Produtos para Gatos",commercial,,,,,81,/gatos/brinquedos,active
+72,"banheiro para cachorro","banheiro para cachorro",higiene-e-cuidados,"Higiene e Cuidados Pet",commercial,,,,,81,/higiene-e-cuidados,active
+35,"cercado para cachorro","cercado para cachorro",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,80,/cachorros,active
+39,"acessórios para cachorro de pequeno porte","acess'orios para cachorro de pequeno porte",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,80,/cachorros,active
+40,"acessórios para cachorro de grande porte","acess'orios para cachorro de grande porte",produtos-para-cachorros,"Produtos para Cachorros",commercial,,,,,80,/cachorros,active
+92,"brinquedo eletrônico para cachorro","brinquedo eletr^onico para cachorro",tecnologia-pet,"Tecnologia Pet",commercial,,,,,80,/tecnologia-pet,active
+93,"câmera pet com dispenser de petiscos","c^amera pet com dispenser de petiscos",tecnologia-pet,"Tecnologia Pet",commercial,,,,,79,/tecnologia-pet,active
+107,"filtro para aquário","filtro para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,79,/aquarismo,active
+96,"gaiolas para pássaros","gaiolas para p'assaros",aves,"Produtos para Aves",commercial,,,,,78,/aves,active
+97,"brinquedos para calopsita","brinquedos para calopsita",aves,"Produtos para Aves",commercial,,,,,77,/aves,active
+113,"aquário para peixe betta","aqu'ario para peixe betta",aquarismo,"Aquarismo e Peixes",commercial,,,,,77,/aquarismo,active
+100,"acessórios para calopsita","acess'orios para calopsita",aves,"Produtos para Aves",commercial,,,,,76,/aves,active
+105,"produtos para aquário","produtos para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,76,/aquarismo,active
+108,"bomba de água para aquário","bomba de 'agua para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,76,/aquarismo,active
+116,"gaiola para hamster","gaiola para hamster",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,76,/roedores,active
+95,"produtos para aves","produtos para aves",aves,"Produtos para Aves",commercial,,,,,75,/aves,active
+106,"acessórios para aquário","acess'orios para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,75,/aquarismo,active
+114,"produtos para aquarismo","produtos para aquarismo",aquarismo,"Aquarismo e Peixes",commercial,,,,,75,/aquarismo,active
+115,"produtos para hamster","produtos para hamster",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,75,/roedores,active
+109,"iluminação LED para aquário","iluminac~ao led para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,74,/aquarismo,active
+111,"alimentador automático para peixes","alimentador autom'atico para peixes",aquarismo,"Aquarismo e Peixes",commercial,,,,,74,/aquarismo,active
+121,"produtos para roedores","produtos para roedores",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,74,/roedores,active
+102,"viveiro para aves","viveiro para aves",aves,"Produtos para Aves",commercial,,,,,73,/aves,active
+110,"decoração para aquário","decorac~ao para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,73,/aquarismo,active
+118,"acessórios para coelhos","acess'orios para coelhos",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,73,/roedores,active
+119,"produtos para coelhos","produtos para coelhos",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,73,/roedores,active
+98,"comedouro para pássaros","comedouro para p'assaros",aves,"Produtos para Aves",commercial,,,,,72,/aves,active
+99,"bebedouro para pássaros","bebedouro para p'assaros",aves,"Produtos para Aves",commercial,,,,,72,/aves,active
+117,"brinquedos para hamster","brinquedos para hamster",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,72,/roedores,active
+101,"poleiro para pássaros","poleiro para p'assaros",aves,"Produtos para Aves",commercial,,,,,71,/aves,active
+120,"acessórios para porquinho-da-índia","acess'orios para porquinho-da-'india",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,71,/roedores,active
+103,"acessórios para gaiolas","acess'orios para gaiolas",aves,"Produtos para Aves",commercial,,,,,70,/aves,active
+104,"produtos para periquitos","produtos para periquitos",aves,"Produtos para Aves",commercial,,,,,70,/aves,active
+112,"termômetro para aquário","term^ometro para aqu'ario",aquarismo,"Aquarismo e Peixes",commercial,,,,,70,/aquarismo,active
+122,"cercado para coelhos","cercado para coelhos",outros-animais,"Roedores e Pequenos Animais",commercial,,,,,70,/roedores,active

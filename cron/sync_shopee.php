@@ -1,34 +1,47 @@
 <?php
 /**
  * MaxPet — cron/sync_shopee.php
- * Sincronização diária Shopee Affiliate (GraphQL productOfferV2)
+ * Sincronização Shopee Affiliate (GraphQL productOfferV2)
+ * Prioriza ofertas com comissão extra (AMS / sellerCommissionRate > 0).
  *
- * USO NO CPANEL (HostGator) — Cron Job diário, ex. 03:00:
+ * USO DIÁRIO NO CPANEL (HostGator):
  *   php /home/SEU_USUARIO/public_html/cron/sync_shopee.php --token=SEU_TOKEN
- *   ou: /usr/bin/php /home/SEU_USUARIO/public_html/cron/sync_shopee.php --token=SEU_TOKEN
+ *
+ * CARGA EM LOTE (CLI, ex. 5000 produtos):
+ *   php cron/sync_shopee.php --token=SEU_TOKEN --target=5000 --max-pages=15
  *
  * Proteção: só roda via CLI, ou via HTTP com ?token=CRON_TOKEN.
- * Nunca exponha este arquivo no Google — .htaccess bloqueia /cron/.
- *
- * Limites compartilhados: lotes de 20, timeout cURL 15s,
- * set_time_limit(180), sleep curto entre keywords.
  */
 declare(strict_types=1);
 
-set_time_limit(180);
-ini_set('memory_limit', '128M');
-
 $isCli = PHP_SAPI === 'cli';
+$opts = $isCli ? getopt('', ['token:', 'target::', 'max-pages::', 'limit::', 'daily-limit::']) : [];
+$targetTotal = $isCli ? max(0, (int) ($opts['target'] ?? 0)) : 0;
+$dailyLimit = $isCli ? max(0, (int) ($opts['limit'] ?? ($opts['daily-limit'] ?? 0))) : 0;
+$maxPages = $isCli ? max(1, (int) ($opts['max-pages'] ?? ($targetTotal > 0 ? 15 : ($dailyLimit > 0 ? 3 : 1)))) : 1;
+
+set_time_limit(($targetTotal > 0 || $dailyLimit > 0) ? 300 : 180);
+ini_set('memory_limit', $targetTotal > 0 ? '512M' : '256M');
+
 $inicio = microtime(true);
 $novos = 0;
 $atualizados = 0;
 $inativados = 0;
+$extrasNovos = 0;
 $erros = [];
 
 // --- Autenticação ---
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/shopee_api.php';
+require_once __DIR__ . '/../includes/classifier.php';
+require_once __DIR__ . '/../includes/seo.php';
+
+$lockFile = sys_get_temp_dir() . '/maxpet_sync_shopee.lock';
+$lockFp = fopen($lockFile, 'c');
+if (!$lockFp || !flock($lockFp, LOCK_EX | LOCK_NB)) {
+    exit("Outro processo sync_shopee já está em execução.\n");
+}
 
 function cronLog(string $msg): void
 {
@@ -46,8 +59,6 @@ if (!$isCli) {
         exit('Acesso negado.');
     }
 } else {
-    // CLI: --token=xxx
-    $opts = getopt('', ['token:']);
     $token = $opts['token'] ?? '';
     if (!hash_equals((string) CRON_TOKEN, (string) $token)) {
         fwrite(STDERR, "Token inválido. Use --token=SEU_TOKEN\n");
@@ -63,42 +74,231 @@ try {
     exit(1);
 }
 
-$vistoAgora = []; // item_id => true (para limpeza)
+$vistoAgora = []; // item_id => true
+$lojaCache = [];  // shop_id => loja_id
+
+function extraKeywordsPorCategoria(): array
+{
+    return [
+        'alimentacao-e-petiscos' => [
+            'ração golden', 'ração premier', 'ração royal canin', 'ração pedigree',
+            'ração whiskas', 'ração filhote', 'ração gato castrado', 'petisco gato',
+            'churu gato', 'snack cachorro', 'osso natural cachorro', 'comedouro pet',
+            'ração úmida gato', 'ração úmida cachorro', 'patê cachorro', 'patê gato',
+            'ração granplus', 'ração formula natural', 'ração special dog', 'biscoito cachorro',
+        ],
+        'higiene-e-cuidados' => [
+            'tapete higiênico 30 unidades', 'tapete higiênico super seco', 'areia pipicat',
+            'areia viva verde', 'granulado higiênico gato', 'lenço umedecido pet',
+            'fralda cachorro', 'perfume pet', 'desinfetante pet', 'herbalvet',
+            'limpa orelha pet', 'rasqueadeira pet', 'luva tira pelos', 'cata caca cachorro',
+            'pá areia gato', 'caixa areia fechada gato', 'banheiro gato', 'hidratante patinhas pet',
+        ],
+        'saude-e-bem-estar' => [
+            'simparic', 'bravecto', 'nexgard', 'antipulgas pipeta', 'coleira seresto',
+            'vermífugo drontal', 'probiótico pet', 'ômega 3 pet', 'suplemento articular pet',
+            'colírio pet', 'pomada cicatrizante pet', 'tapete refrescante pet',
+            'antipulgas revolution', 'advocate gato', 'frontline', 'condroitina pet',
+            'shampoo clorexidina pet', 'otológico pet',
+        ],
+        'camas-e-passeio' => [
+            'cama pet', 'caminha cachorro grande', 'caminha gato', 'toca iglu gato',
+            'arranhador torre gato', 'peitoral cachorro', 'guia retrátil', 'coleira gato',
+            'bebedouro automático pet', 'fonte água gato', 'mochila transporte pet',
+            'capa banco carro pet', 'grade portão pet', 'roupa cachorro', 'casaco pet',
+            'rede gato janela', 'prateleira gato', 'comedouro elevado pet',
+        ],
+        'brinquedos-pet' => [
+            'brinquedo cachorro', 'brinquedo gato', 'bolinha cachorro', 'corda mordedor',
+            'kong cachorro', 'pelúcia cachorro', 'arranhador papelão gato', 'laser gato',
+            'ratinho brinquedo gato', 'tapete lambedor pet', 'comedouro interativo pet',
+            'frisbee cachorro', 'mordedor nylon cachorro', 'bolinha cravo cachorro',
+            'catnip spray', 'brinquedo pena gato', 'kit brinquedos gato', 'kit brinquedos cachorro',
+        ],
+    ];
+}
 
 try {
     $cats = $pdo->query("SELECT * FROM categorias WHERE ativo = 1 ORDER BY ordem ASC")->fetchAll();
+    $totalAtivos = (int) $pdo->query("SELECT COUNT(*) FROM produtos WHERE ativo = 1")->fetchColumn();
 
-    foreach ($cats as $cat) {
-        $keywords = json_decode((string) $cat['keywords_api'], true) ?: [];
-        // Limite de keywords por categoria para não estourar tempo em shared hosting
-        $keywords = array_slice($keywords, 0, 8);
+    if ($targetTotal <= 0) {
+        // --- Modo cron diário padrão (ou cota --limit=500) ---
+        $processadosDia = 0;
+        $cotaDia = $dailyLimit > 0 ? $dailyLimit : 0;
+        $extrasMap = extraKeywordsPorCategoria();
 
-        foreach ($keywords as $kw) {
-            try {
-                // 1 página por keyword por dia (lote enxuto). Aumente para 2 se o tempo permitir.
-                $ofertas = shopeeBuscarOfertas((string) $kw, 1, CRON_BATCH_SIZE);
-            } catch (Throwable $e) {
-                $erros[] = "API [{$kw}]: " . $e->getMessage();
-                continue;
+        // Monta fila balanceada por categoria com rotação diária para cobrir novas keywords
+        $catQueues = [];
+        foreach ($cats as $cat) {
+            $baseKws = json_decode((string) $cat['keywords_api'], true) ?: [];
+            $extraKws = $extrasMap[$cat['slug']] ?? [];
+            $allKws = array_values(array_unique(array_merge($baseKws, $extraKws)));
+            $offset = count($allKws) > 0 ? ((int) date('z') % count($allKws)) : 0;
+            if ($offset > 0) {
+                $allKws = array_merge(array_slice($allKws, $offset), array_slice($allKws, 0, $offset));
             }
+            $catQueues[] = ['cat' => $cat, 'keywords' => array_slice($allKws, 0, 8)];
+        }
+        $maxKws = max(array_map(fn($q) => count($q['keywords']), $catQueues));
 
-            foreach ($ofertas as $o) {
-                try {
-                    $r = processarOferta($pdo, $o, (int) $cat['id'], (string) $cat['slug'], $vistoAgora);
-                    if ($r === 'novo') $novos++;
-                    elseif ($r === 'atualizado') $atualizados++;
-                } catch (Throwable $e) {
-                    $erros[] = "Produto {$o['item_id']}: " . $e->getMessage();
+        for ($kwIdx = 0; $kwIdx < $maxKws; $kwIdx++) {
+            if ($cotaDia > 0 && $processadosDia >= $cotaDia) break;
+            foreach ($catQueues as $cq) {
+                if ($cotaDia > 0 && $processadosDia >= $cotaDia) break;
+                if (!isset($cq['keywords'][$kwIdx])) continue;
+
+                $cat = $cq['cat'];
+                $kw = (string) $cq['keywords'][$kwIdx];
+
+                for ($page = 1; $page <= $maxPages; $page++) {
+                    if ($cotaDia > 0 && $processadosDia >= $cotaDia) break;
+                    $pageInfo = null;
+                    try {
+                        // Prioriza ofertas AMS (comissão extra)
+                        $ofertasAms = shopeeBuscarOfertas($kw, $page, CRON_BATCH_SIZE, 2, true, $pageInfo);
+                        $ofertasGeral = ($page === 1 && count($ofertasAms) < 25)
+                            ? shopeeBuscarOfertas($kw, 1, CRON_BATCH_SIZE, 2, null)
+                            : [];
+                        $ofertas = mergePreferindoExtra($ofertasAms, $ofertasGeral);
+                    } catch (Throwable $e) {
+                        $erros[] = "API [{$kw} p{$page}]: " . $e->getMessage();
+                        break;
+                    }
+
+                    foreach ($ofertas as $o) {
+                        if ($cotaDia > 0 && $processadosDia >= $cotaDia) break;
+                        try {
+                            $r = processarOferta($pdo, $o, (int) $cat['id'], (string) $cat['slug'], $vistoAgora, $lojaCache);
+                            if ($r === 'novo') {
+                                $novos++;
+                                $processadosDia++;
+                                if (!empty($o['comissao_extra'])) $extrasNovos++;
+                            } elseif ($r === 'atualizado') {
+                                $atualizados++;
+                                $processadosDia++;
+                            }
+                        } catch (Throwable $e) {
+                            $erros[] = "Produto {$o['item_id']}: " . $e->getMessage();
+                        }
+                    }
+
+                    if (empty($pageInfo['hasNextPage'])) {
+                        break;
+                    }
+                    usleep(180000);
                 }
             }
-            // Respiro entre keywords — evita rate limit e pico de CPU
-            usleep(300000); // 0,3s
         }
-        cronLog("Categoria {$cat['slug']}: processada.");
+        $inativados = limparInativos($pdo);
+    } else {
+        // --- Modo carga em lote (ex.: 5000 produtos, sempre preferindo comissão extra) ---
+        cronLog("Iniciando carga em lote: meta={$targetTotal} produtos ativos (atuais={$totalAtivos}), maxPages={$maxPages}");
+        $extrasMap = extraKeywordsPorCategoria();
+        $catQueues = [];
+        foreach ($cats as $cat) {
+            $baseKws = json_decode((string) $cat['keywords_api'], true) ?: [];
+            $extraKws = $extrasMap[$cat['slug']] ?? [];
+            $allKws = array_values(array_unique(array_merge($baseKws, $extraKws)));
+            $catQueues[] = [
+                'cat' => $cat,
+                'keywords' => $allKws,
+            ];
+        }
+
+        // Fases em ordem estrita de preferência para comissão extra:
+        // 1) isAMSOffer=true, sortType=2 (mais vendidos com comissão extra)
+        // 2) isAMSOffer=true, sortType=5 (maior comissão extra)
+        // 3) isAMSOffer=true, sortType=1 (relevância com comissão extra)
+        // 4) isAMSOffer=null, sortType=5 (maior comissão geral — fallback se precisar completar meta)
+        // 5) isAMSOffer=null, sortType=2 (mais vendidos geral — último fallback)
+        $fases = [
+            ['label' => 'AMS mais vendidos (comissão extra)', 'ams' => true,  'sort' => 2, 'max_pages' => $maxPages],
+            ['label' => 'AMS maior comissão (comissão extra)', 'ams' => true,  'sort' => 5, 'max_pages' => min($maxPages, 8)],
+            ['label' => 'AMS relevância (comissão extra)',     'ams' => true,  'sort' => 1, 'max_pages' => min($maxPages, 6)],
+            ['label' => 'Geral maior comissão (fallback)',     'ams' => null,  'sort' => 5, 'max_pages' => min($maxPages, 8)],
+            ['label' => 'Geral mais vendidos (fallback)',      'ams' => null,  'sort' => 2, 'max_pages' => min($maxPages, 10)],
+        ];
+
+        $maxKws = max(array_map(fn($q) => count($q['keywords']), $catQueues));
+
+        foreach ($fases as $fase) {
+            if ($totalAtivos >= $targetTotal) break;
+            cronLog("=== Fase: {$fase['label']} | ativos={$totalAtivos}/{$targetTotal} ===");
+
+            // Round-robin por keyword entre as 5 categorias para manter distribuição equilibrada
+            for ($kwIdx = 0; $kwIdx < $maxKws; $kwIdx++) {
+                if ($totalAtivos >= $targetTotal) break;
+
+                foreach ($catQueues as $cq) {
+                    if ($totalAtivos >= $targetTotal) break;
+                    if (!isset($cq['keywords'][$kwIdx])) continue;
+
+                    $cat = $cq['cat'];
+                    $kw = (string) $cq['keywords'][$kwIdx];
+
+                    for ($page = 1; $page <= $fase['max_pages']; $page++) {
+                        if ($totalAtivos >= $targetTotal) break;
+
+                        $pageInfo = null;
+                        try {
+                            $ofertas = shopeeBuscarOfertas($kw, $page, 50, $fase['sort'], $fase['ams'], $pageInfo);
+                        } catch (Throwable $e) {
+                            $erros[] = "API [{$kw} p{$page}]: " . $e->getMessage();
+                            break;
+                        }
+
+                        if (empty($ofertas)) {
+                            break;
+                        }
+
+                        // Ordena lote priorizando comissão extra maior
+                        usort($ofertas, static function (array $a, array $b): int {
+                            $cmp = ($b['comissao_extra'] <=> $a['comissao_extra']);
+                            if ($cmp !== 0) return $cmp;
+                            $cmp = ($b['comissao_extra_rate'] <=> $a['comissao_extra_rate']);
+                            if ($cmp !== 0) return $cmp;
+                            return ($b['vendas'] <=> $a['vendas']);
+                        });
+
+                        foreach ($ofertas as $o) {
+                            if ($totalAtivos >= $targetTotal) break;
+                            try {
+                                $r = processarOferta($pdo, $o, (int) $cat['id'], (string) $cat['slug'], $vistoAgora, $lojaCache, true);
+                                if ($r === 'novo') {
+                                    $novos++;
+                                    $totalAtivos++;
+                                    if (!empty($o['comissao_extra'])) $extrasNovos++;
+                                } elseif ($r === 'atualizado') {
+                                    $atualizados++;
+                                }
+                            } catch (Throwable $e) {
+                                $erros[] = "Produto {$o['item_id']}: " . $e->getMessage();
+                            }
+                        }
+
+                        if (empty($pageInfo['hasNextPage'])) {
+                            break;
+                        }
+                        usleep(120000); // 0,12s entre páginas
+                    }
+                }
+
+                if ($kwIdx % 3 === 0 || $totalAtivos >= $targetTotal) {
+                    cronLog("Progresso kw#{$kwIdx}: ativos={$totalAtivos}/{$targetTotal}, novos={$novos} (comissao_extra={$extrasNovos})");
+                }
+            }
+        }
     }
 
-    // --- Limpeza automática: >15 dias sem verificação ---
-    $inativados = limparInativos($pdo);
+    // Atualiza contagem de ofertas por loja
+    $pdo->exec("
+        UPDATE lojas l
+        LEFT JOIN (
+            SELECT loja_id, COUNT(*) AS cnt FROM produtos WHERE ativo = 1 AND loja_id IS NOT NULL GROUP BY loja_id
+        ) p ON p.loja_id = l.id
+        SET l.total_ofertas = COALESCE(p.cnt, 0)
+    ");
 
     // --- Regeneração do sitemap ---
     gerarSitemap($pdo);
@@ -107,16 +307,46 @@ try {
     $erros[] = 'Geral: ' . $e->getMessage();
 }
 
-$status = empty($erros) ? 'sucesso' : ( ($novos + $atualizados) > 0 ? 'parcial' : 'erro');
+$status = empty($erros) ? 'sucesso' : (($novos + $atualizados) > 0 ? 'parcial' : 'erro');
 registrarLog($pdo, $novos, $atualizados, $inativados, $erros, $inicio, $status);
-cronLog("Fim: novos={$novos} atualizados={$atualizados} inativados={$inativados} erros=" . count($erros) . " tempo=" . round(microtime(true) - $inicio, 2) . "s");
+cronLog("Fim: novos={$novos} (extra={$extrasNovos}) atualizados={$atualizados} inativados={$inativados} erros=" . count($erros) . " tempo=" . round(microtime(true) - $inicio, 2) . "s");
 
 // ============================================================
 // Funções
 // ============================================================
 
-function processarOferta(PDO $pdo, array $o, int $categoriaId, string $categoriaSlug, array &$vistos): ?string
+function mergePreferindoExtra(array $ams, array $geral): array
 {
+    $byId = [];
+    foreach ($ams as $o) {
+        if (!empty($o['item_id'])) {
+            $byId[(int) $o['item_id']] = $o;
+        }
+    }
+    foreach ($geral as $o) {
+        $id = (int) ($o['item_id'] ?? 0);
+        if ($id > 0 && !isset($byId[$id])) {
+            $byId[$id] = $o;
+        }
+    }
+    $lista = array_values($byId);
+    usort($lista, static function (array $a, array $b): int {
+        $cmp = ($b['comissao_extra'] <=> $a['comissao_extra']);
+        if ($cmp !== 0) return $cmp;
+        return ($b['comissao_extra_rate'] <=> $a['comissao_extra_rate']);
+    });
+    return $lista;
+}
+
+function processarOferta(
+    PDO $pdo,
+    array $o,
+    int $categoriaId,
+    string $categoriaSlug,
+    array &$vistos,
+    array &$lojaCache = [],
+    bool $skipUpdateIfExists = false
+): ?string {
     if (empty($o['item_id']) || empty($o['titulo']) || empty($o['link'])) {
         return null;
     }
@@ -131,49 +361,100 @@ function processarOferta(PDO $pdo, array $o, int $categoriaId, string $categoria
     $temComissao = $o['comissao_rate'] > 0 || $o['comissao'] > 0;
     if (!$temDesconto && !$temComissao) return null;
 
-    $vistos[$o['item_id']] = true;
+    $itemId = (int) $o['item_id'];
+    if ($skipUpdateIfExists && isset($vistos[$itemId])) {
+        return null;
+    }
+    $vistos[$itemId] = true;
 
-    // Loja (upsert)
+    $st = $pdo->prepare("SELECT id, preco_atual, slug FROM produtos WHERE item_id_shopee = ? LIMIT 1");
+    $st->execute([$itemId]);
+    $ex = $st->fetch();
+
+    if ($ex && $skipUpdateIfExists) {
+        return null;
+    }
+
+    // Loja (upsert com cache)
     $lojaId = null;
     if (!empty($o['loja_id'])) {
-        $slugLoja = slugify($o['loja_nome'] ?: 'loja-' . $o['loja_id']);
-        $st = $pdo->prepare("SELECT id FROM lojas WHERE shop_id_shopee = ? LIMIT 1");
-        $st->execute([$o['loja_id']]);
-        $ex = $st->fetch();
-        if ($ex) {
-            $lojaId = (int) $ex['id'];
-            $pdo->prepare("UPDATE lojas SET nome = ?, avaliacao = ?, atualizado_em = NOW() WHERE id = ?")
-                ->execute([$o['loja_nome'], $o['avaliacao'] ?: null, $lojaId]);
+        $shopId = (int) $o['loja_id'];
+        if (isset($lojaCache[$shopId])) {
+            $lojaId = $lojaCache[$shopId];
         } else {
-            $slugLoja = slugUnico($pdo, $slugLoja, 'lojas');
-            $pdo->prepare("INSERT INTO lojas (shop_id_shopee, nome, slug, avaliacao) VALUES (?,?,?,?)")
-                ->execute([$o['loja_id'], $o['loja_nome'], $slugLoja, $o['avaliacao'] ?: null]);
-            $lojaId = (int) $pdo->lastInsertId();
+            $stLoja = $pdo->prepare("SELECT id FROM lojas WHERE shop_id_shopee = ? LIMIT 1");
+            $stLoja->execute([$shopId]);
+            $exLoja = $stLoja->fetch();
+            if ($exLoja) {
+                $lojaId = (int) $exLoja['id'];
+                if (!$skipUpdateIfExists) {
+                    $pdo->prepare("UPDATE lojas SET nome = ?, avaliacao = ?, atualizado_em = NOW() WHERE id = ?")
+                        ->execute([$o['loja_nome'], $o['avaliacao'] ?: null, $lojaId]);
+                }
+            } else {
+                $slugLoja = slugUnico($pdo, slugify($o['loja_nome'] ?: 'loja-' . $shopId), 'lojas');
+                $pdo->prepare("INSERT INTO lojas (shop_id_shopee, nome, slug, avaliacao) VALUES (?,?,?,?)")
+                    ->execute([$shopId, $o['loja_nome'] ?: 'Loja Shopee', $slugLoja, $o['avaliacao'] ?: null]);
+                $lojaId = (int) $pdo->lastInsertId();
+            }
+            $lojaCache[$shopId] = $lojaId;
         }
     }
 
     $desconto = calcularDesconto($o['preco'], $o['preco_original']);
-    $tipoPet = detectarTipoPet($o['titulo'], $categoriaSlug);
     $resumo = montarResumoGeo($o, $desconto);
+    $specsJson = json_encode([
+        'comissao_rate' => $o['comissao_rate'],
+        'comissao_extra_rate' => $o['comissao_extra_rate'] ?? 0,
+        'comissao_shopee_rate' => $o['comissao_shopee_rate'] ?? 0,
+        'comissao_extra' => !empty($o['comissao_extra']),
+    ], JSON_UNESCAPED_UNICODE);
 
-    $st = $pdo->prepare("SELECT id, preco_atual, slug FROM produtos WHERE item_id_shopee = ? LIMIT 1");
-    $st->execute([$o['item_id']]);
-    $ex = $st->fetch();
+    static $pesosCache = null;
+    static $clusterCache = null;
+    if ($pesosCache === null) {
+        $pesosCache = carregarPesosComerciais($pdo);
+        $clusterCache = [];
+        try {
+            foreach ($pdo->query("SELECT id, slug FROM seo_clusters") as $cr) {
+                $clusterCache[$cr['slug']] = (int) $cr['id'];
+            }
+        } catch (Throwable $e) {
+        }
+    }
+    $cls = classificarProduto([
+        'categoria_id' => $categoriaId,
+        'titulo' => $o['titulo'],
+        'avaliacao' => $o['avaliacao'],
+        'vendas' => $o['vendas'],
+        'desconto_percentual' => $desconto,
+        'imagem_url' => $o['imagem'],
+        'especificacoes_json' => $specsJson,
+        'comissao_extra' => !empty($o['comissao_extra']) ? 1 : 0,
+        'comissao_rate' => $o['comissao_rate'],
+        'comissao_extra_rate' => $o['comissao_extra_rate'] ?? 0,
+        'ativo' => 1,
+        'ultima_verificacao' => date('Y-m-d H:i:s'),
+    ], $pesosCache);
+    $tipoPet = $cls['tipo_pet'];
+    $clusterId = $clusterCache[$cls['cluster_slug']] ?? null;
+    $atributosJson = json_encode($cls['atributos'], JSON_UNESCAPED_UNICODE);
 
     if (!$ex) {
         $slug = slugUnico($pdo, slugify($o['titulo']));
         $pdo->prepare("
             INSERT INTO produtos
-            (item_id_shopee, categoria_id, loja_id, titulo, slug, preco_atual, preco_original,
-             desconto_percentual, avaliacao, vendas, imagem_url, link_afiliado,
-             especificacoes_json, resumo_geo, tipo_pet, ativo, ultima_verificacao)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,NOW())
+            (item_id_shopee, categoria_id, subcategoria_slug, cluster_id, loja_id, titulo, marca, keyword_principal, slug,
+             preco_atual, preco_original, desconto_percentual, avaliacao, vendas, comissao_extra, comissao_rate, comissao_extra_rate, score_comercial,
+             imagem_url, link_afiliado, especificacoes_json, atributos_json, resumo_geo, tipo_pet, ativo, ultima_verificacao)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,NOW())
         ")->execute([
-            $o['item_id'], $categoriaId, $lojaId, mb_substr($o['titulo'], 0, 255), $slug,
+            $itemId, $categoriaId, $cls['subcategoria_slug'], $clusterId, $lojaId,
+            mb_substr($o['titulo'], 0, 255), $cls['marca'], $cls['keyword_principal'], $slug,
             $o['preco'], $o['preco_original'], $desconto, $o['avaliacao'], $o['vendas'],
+            $cls['comissao_extra'], $cls['comissao_rate'], $cls['comissao_extra_rate'], $cls['score_comercial'],
             mb_substr($o['imagem'], 0, 500), $o['link'],
-            json_encode(['comissao_rate' => $o['comissao_rate']], JSON_UNESCAPED_UNICODE),
-            $resumo, $tipoPet,
+            $specsJson, $atributosJson, $resumo, $tipoPet,
         ]);
         $pid = (int) $pdo->lastInsertId();
         $pdo->prepare("INSERT INTO historico_precos (produto_id, preco) VALUES (?,?)")
@@ -189,14 +470,16 @@ function processarOferta(PDO $pdo, array $o, int $categoriaId, string $categoria
     }
     $pdo->prepare("
         UPDATE produtos SET
-          categoria_id = ?, loja_id = ?, titulo = ?, preco_atual = ?, preco_original = ?,
-          desconto_percentual = ?, avaliacao = ?, vendas = ?, imagem_url = ?,
-          link_afiliado = ?, resumo_geo = ?, tipo_pet = ?, ativo = 1, ultima_verificacao = NOW()
+          categoria_id = ?, subcategoria_slug = ?, cluster_id = ?, loja_id = ?, titulo = ?, marca = ?, keyword_principal = ?,
+          preco_atual = ?, preco_original = ?, desconto_percentual = ?, avaliacao = ?, vendas = ?,
+          comissao_extra = ?, comissao_rate = ?, comissao_extra_rate = ?, score_comercial = ?,
+          imagem_url = ?, link_afiliado = ?, especificacoes_json = ?, atributos_json = ?, resumo_geo = ?, tipo_pet = ?, ativo = 1, ultima_verificacao = NOW()
         WHERE id = ?
     ")->execute([
-        $categoriaId, $lojaId, mb_substr($o['titulo'], 0, 255), $o['preco'], $o['preco_original'],
-        $desconto, $o['avaliacao'], $o['vendas'], mb_substr($o['imagem'], 0, 500),
-        $o['link'], $resumo, $tipoPet, $pid,
+        $categoriaId, $cls['subcategoria_slug'], $clusterId, $lojaId, mb_substr($o['titulo'], 0, 255), $cls['marca'], $cls['keyword_principal'],
+        $o['preco'], $o['preco_original'], $desconto, $o['avaliacao'], $o['vendas'],
+        $cls['comissao_extra'], $cls['comissao_rate'], $cls['comissao_extra_rate'], $cls['score_comercial'],
+        mb_substr($o['imagem'], 0, 500), $o['link'], $specsJson, $atributosJson, $resumo, $tipoPet, $pid,
     ]);
     return 'atualizado';
 }
@@ -225,25 +508,7 @@ function limparInativos(PDO $pdo): int
 
 function gerarSitemap(PDO $pdo): void
 {
-    $base = rtrim(SITE_URL, '/');
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    $xml .= "  <url><loc>{$base}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n";
-
-    $cats = $pdo->query("SELECT slug FROM categorias WHERE ativo = 1")->fetchAll();
-    foreach ($cats as $c) {
-        $xml .= "  <url><loc>{$base}/categoria/" . esc($c['slug']) . "</loc><changefreq>daily</changefreq><priority>0.8</priority></url>\n";
-    }
-    $prods = $pdo->query("
-        SELECT slug, atualizado_em FROM produtos WHERE ativo = 1
-        ORDER BY atualizado_em DESC LIMIT " . (int) SITEMAP_MAX_URLS
-    )->fetchAll();
-    foreach ($prods as $p) {
-        $lastmod = date('Y-m-d', strtotime((string) $p['atualizado_em']));
-        $xml .= "  <url><loc>{$base}/oferta/" . esc($p['slug']) . "</loc><lastmod>{$lastmod}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>\n";
-    }
-    $xml .= '</urlset>';
-    file_put_contents(__DIR__ . '/../sitemap.xml', $xml);
+    gerarSitemapsSegmentados($pdo, __DIR__ . '/..');
 }
 
 function registrarLog(?PDO $pdo, int $novos, int $atual, int $inativos, array $erros, float $inicio, string $status): void
