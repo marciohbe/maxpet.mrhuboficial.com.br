@@ -1,14 +1,21 @@
 // MaxPet — Vanilla JS, sem bibliotecas
-// 1. Lazy já é nativo via loading="lazy" no HTML.
-// 2. Pequeno toque: confirma saída para Shopee em links externos? Não — CTA deve ser direto.
 document.addEventListener('DOMContentLoaded', () => {
+  // Menu mobile
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('menu-principal');
+  if (toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    });
+  }
   // Destaca filtro ativo na Home
   const params = new URLSearchParams(location.search);
   const pet = params.get('pet');
   if (pet) {
     document.querySelectorAll('.chip').forEach(c => {
-      if (c.href.includes('pet=' + pet)) c.style.borderColor = '#0D9488';
+      if (c.href.includes('pet=' + pet)) c.setAttribute('aria-current', 'true');
     });
   }
-  // details/summary já é nativo — sem JS necessário.
 });

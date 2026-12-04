@@ -10,8 +10,10 @@ $faq = $faq ?? faqPorCategoria($cat['slug']);
 jsonLd(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']]], $faq)]);
 jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $cat['nome'], 'url' => $canonical, 'description' => $cat['descricao_seo']]);
 ?>
-<nav class="breadcrumb"><a href="/">Home</a> / <?= esc($cat['nome']) ?></nav>
-<h1><?= esc($cat['nome']) ?></h1>
+<nav class="breadcrumb" aria-label="Você está aqui"><a href="/">Home</a> / <?= esc($cat['nome']) ?></nav>
+<div class="section-head">
+  <h1><?= esc($cat['nome']) ?></h1>
+</div>
 <p class="lead"><?= esc($cat['descricao_seo']) ?></p>
 
 <form class="filters-bar" method="get">
@@ -34,7 +36,7 @@ jsonLd(['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' 
   <button type="submit">Filtrar</button>
 </form>
 
-<p><?= $total ?> ofertas encontradas</p>
+<p class="results-count"><?= $total ?> ofertas encontradas</p>
 <div class="grid">
   <?php foreach ($produtos as $p) { include __DIR__ . '/card.php'; } ?>
   <?php if (empty($produtos)): ?><p>Nenhuma oferta nesta categoria ainda.</p><?php endif; ?>

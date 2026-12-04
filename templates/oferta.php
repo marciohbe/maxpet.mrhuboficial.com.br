@@ -9,7 +9,7 @@ jsonLd(productLd($p));
 $menor = $historico ? min(array_column($historico, 'preco')) : (float) $p['preco_atual'];
 $maior = $historico ? max(array_column($historico, 'preco')) : (float) $p['preco_atual'];
 ?>
-<nav class="breadcrumb"><a href="/">Home</a> / <a href="/categoria/<?= esc($p['categoria_slug']) ?>"><?= esc($p['categoria_nome']) ?></a> / <?= esc($p['titulo']) ?></nav>
+<nav class="breadcrumb" aria-label="Você está aqui"><a href="/">Home</a> / <a href="/categoria/<?= esc($p['categoria_slug']) ?>"><?= esc($p['categoria_nome']) ?></a> / <?= esc($p['titulo']) ?></nav>
 
 <article class="oferta">
   <div class="oferta-img">
@@ -19,16 +19,22 @@ $maior = $historico ? max(array_column($historico, 'preco')) : (float) $p['preco
   </div>
   <div class="oferta-info">
     <h1><?= esc($p['titulo']) ?></h1>
-    <p class="meta">⭐ <?= number_format((float) $p['avaliacao'], 1, ',', '.') ?> · <?= number_format((int) $p['vendas'], 0, ',', '.') ?> vendas · Loja: <?php if (!empty($p['loja_slug'])): ?><a href="/loja/<?= esc($p['loja_slug']) ?>"><?= esc($p['loja_nome']) ?></a><?php else: ?><?= esc($p['loja_nome'] ?? 'Shopee') ?><?php endif; ?></p>
-    <p class="price-big">
-      <?php if (!empty($p['preco_original']) && $p['preco_original'] > $p['preco_atual']): ?>
-        <s><?= formatarPreco((float) $p['preco_original']) ?></s>
-      <?php endif; ?>
-      <strong><?= formatarPreco((float) $p['preco_atual']) ?></strong>
-      <?php if (!empty($p['desconto_percentual'])): ?><span class="badge">-<?= (int) $p['desconto_percentual'] ?>%</span><?php endif; ?>
-    </p>
-    <a class="btn btn-cta" href="<?= esc($p['link_afiliado']) ?>" target="_blank" rel="sponsored noopener noreferrer">Ver Oferta na Shopee</a>
-    <p class="affiliate-notice">Link de afiliado: podemos receber comissão, sem custo extra para você. Preço verificado em <?= esc(date('d/m/Y', strtotime((string) ($p['ultima_verificacao'] ?: $p['atualizado_em'])))) ?> — confirme o valor final na Shopee.</p>
+    <p class="meta"><span class="star"><svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><?= number_format((float) $p['avaliacao'], 1, ',', '.') ?></span> · <?= number_format((int) $p['vendas'], 0, ',', '.') ?> vendas · Loja: <?php if (!empty($p['loja_slug'])): ?><a href="/loja/<?= esc($p['loja_slug']) ?>"><?= esc($p['loja_nome']) ?></a><?php else: ?><?= esc($p['loja_nome'] ?? 'Shopee') ?><?php endif; ?></p>
+    <div class="buy-box">
+      <p class="price-big">
+        <?php if (!empty($p['preco_original']) && $p['preco_original'] > $p['preco_atual']): ?>
+          <s><?= formatarPreco((float) $p['preco_original']) ?></s>
+        <?php endif; ?>
+        <strong><?= formatarPreco((float) $p['preco_atual']) ?></strong>
+        <?php if (!empty($p['desconto_percentual'])): ?><span class="badge badge-inline">-<?= (int) $p['desconto_percentual'] ?>%</span><?php endif; ?>
+      </p>
+      <a class="btn btn-cta" href="<?= esc($p['link_afiliado']) ?>" target="_blank" rel="sponsored noopener noreferrer">Ver Oferta na Shopee</a>
+      <ul class="trust-list">
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Preço verificado em <?= esc(date('d/m/Y', strtotime((string) ($p['ultima_verificacao'] ?: $p['atualizado_em'])))) ?> — confirme o valor final na Shopee.</li>
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Compra finalizada na Shopee, com a proteção ao comprador da plataforma.</li>
+        <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9C.9 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5l1.5 2 1.5-2C14.5 6 16 5 18 5c3.5 0 5.1 3.5 3.5 7-2.5 4.5-9.5 9-9.5 9z"/></svg>Link de afiliado: podemos receber comissão, sem custo extra para você.</li>
+      </ul>
+    </div>
 
     <section class="resumo-geo" aria-label="Resumo Objetivo da Oferta">
       <h2>Resumo Objetivo da Oferta</h2>
@@ -43,8 +49,8 @@ $maior = $historico ? max(array_column($historico, 'preco')) : (float) $p['preco
   </div>
 </article>
 
-<section>
-  <h2>Histórico de preços</h2>
+<section aria-labelledby="titulo-historico">
+  <h2 id="titulo-historico">Histórico de preços</h2>
   <?php if (count($historico) > 1): ?>
     <table class="price-history">
       <thead><tr><th>Data</th><th>Preço</th></tr></thead>
@@ -67,8 +73,10 @@ $maior = $historico ? max(array_column($historico, 'preco')) : (float) $p['preco
 </section>
 <?php endif; ?>
 
-<section>
-  <h2>Você também pode gostar</h2>
+<section aria-labelledby="titulo-relacionados">
+  <div class="section-head">
+    <h2 id="titulo-relacionados">Você também pode gostar</h2>
+  </div>
   <div class="grid">
     <?php foreach ($relacionados as $p) { include __DIR__ . '/card.php'; } ?>
   </div>
