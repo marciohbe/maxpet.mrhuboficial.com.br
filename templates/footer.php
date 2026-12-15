@@ -30,6 +30,7 @@
           <li><a href="/guias">Guias de Compra</a></li>
           <li><a href="/comparativos">Comparativos</a></li>
           <li><a href="/artigos">Artigos para Tutores</a></li>
+          <li><a href="/mapa-do-site">Mapa do Site (HTML)</a></li>
           <li><a href="/sitemap.xml">Mapa do Site (XML)</a></li>
         </ul>
       </nav>

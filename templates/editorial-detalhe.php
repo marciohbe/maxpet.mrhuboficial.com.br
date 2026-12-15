@@ -9,6 +9,17 @@ jsonLd(articleLd($ed, $canonical));
 
 $tabela = json_decode((string) ($ed['tabela_comparativa_json'] ?? ''), true);
 $faq = json_decode((string) ($ed['faq_json'] ?? '[]'), true) ?: [];
+if (!empty($faq)) {
+    jsonLd([
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(fn($f) => [
+            '@type' => 'Question',
+            'name' => (string) $f['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => (string) $f['a']],
+        ], $faq),
+    ]);
+}
 $fontes = json_decode((string) ($ed['fontes_json'] ?? '[]'), true) ?: [];
 $pubFmt = !empty($ed['publicado_em']) ? date('d/m/Y', strtotime((string) $ed['publicado_em'])) : date('d/m/Y');
 $updFmt = !empty($ed['atualizado_em']) ? date('d/m/Y', strtotime((string) $ed['atualizado_em'])) : $pubFmt;

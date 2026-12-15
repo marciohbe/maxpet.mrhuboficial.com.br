@@ -71,8 +71,46 @@ try {
     }
 
     $shards = gerarSitemapsSegmentados($pdo, __DIR__ . '/..');
+
+    // Envia lote diário prioritário ao IndexNow (Bing / ChatGPT Search) em produção
+    $indexNowMsg = 'skip';
+    if (str_starts_with(SITE_URL, 'https://')) {
+        $stampDir = __DIR__ . '/../storage/locks';
+        if (!is_dir($stampDir)) @mkdir($stampDir, 0755, true);
+        $stampFile = $stampDir . '/indexnow.stamp';
+        $lastRun = is_file($stampFile) ? (int) filemtime($stampFile) : 0;
+        if ((time() - $lastRun) >= 82800) {
+            $base = rtrim(SITE_URL, '/');
+            $urls = [
+                "{$base}/", "{$base}/ofertas", "{$base}/ofertas/ate-50", "{$base}/ofertas/ate-100",
+                "{$base}/ofertas/ate-200", "{$base}/mais-vendidos", "{$base}/achadinhos",
+                "{$base}/cachorros", "{$base}/gatos", "{$base}/tecnologia-pet",
+                "{$base}/higiene-e-cuidados", "{$base}/alimentacao", "{$base}/guias",
+                "{$base}/comparativos", "{$base}/mapa-do-site",
+            ];
+            foreach ($pdo->query("SELECT slug FROM categorias WHERE ativo=1") as $c) {
+                $urls[] = "{$base}/categoria/" . $c['slug'];
+            }
+            foreach ($pdo->query("SELECT url_path FROM subcategorias WHERE ativo=1") as $sc) {
+                $urls[] = $base . $sc['url_path'];
+            }
+            foreach ($pdo->query("SELECT tipo, slug FROM conteudos_editoriais WHERE status='publicado' ORDER BY atualizado_em DESC LIMIT 50") as $ed) {
+                $tp = $ed['tipo'] === 'comparativo' ? 'comparativos' : ($ed['tipo'] === 'artigo' ? 'artigos' : 'guias');
+                $urls[] = "{$base}/{$tp}/" . $ed['slug'];
+            }
+            foreach (array_slice(getProdutosIndexaveisLista($pdo), 0, 100) as $pr) {
+                $urls[] = "{$base}/oferta/" . $pr['slug'];
+            }
+            $resIn = enviarIndexNow($urls, 200);
+            $indexNowMsg = ($resIn['ok'] ? 'ok' : 'http' . $resIn['http']) . '(' . $resIn['sent'] . ')';
+            if ($resIn['ok']) {
+                @touch($stampFile);
+            }
+        }
+    }
+
     $tempo = round(microtime(true) - $inicio, 2);
-    echo "SEO maintenance OK: processados={$processados}, shards=" . count($shards) . ", tempo={$tempo}s\n";
+    echo "SEO maintenance OK: processados={$processados}, shards=" . count($shards) . ", indexnow={$indexNowMsg}, tempo={$tempo}s\n";
 } catch (Throwable $e) {
     fwrite(STDERR, "Erro seo_maintenance: " . $e->getMessage() . "\n");
     exit(1);

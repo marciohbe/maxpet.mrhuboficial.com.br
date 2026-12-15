@@ -17,9 +17,9 @@ if (!empty($produtos)) {
 
 <div class="filters" role="navigation" aria-label="Filtrar por faixa de preço">
   <a class="chip" href="/<?= esc($col) ?>"<?= !$ate ? ' aria-current="page"' : '' ?>>Todas</a>
-  <a class="chip" href="/<?= esc($col) ?>?ate=50"<?= ($ate === 50.0) ? ' aria-current="page"' : '' ?>>Até R$ 50</a>
-  <a class="chip" href="/<?= esc($col) ?>?ate=100"<?= ($ate === 100.0) ? ' aria-current="page"' : '' ?>>Até R$ 100</a>
-  <a class="chip" href="/<?= esc($col) ?>?ate=200"<?= ($ate === 200.0) ? ' aria-current="page"' : '' ?>>Até R$ 200</a>
+  <a class="chip" href="/ofertas/ate-50"<?= ($ate === 50.0) ? ' aria-current="page"' : '' ?>>Até R$ 50</a>
+  <a class="chip" href="/ofertas/ate-100"<?= ($ate === 100.0) ? ' aria-current="page"' : '' ?>>Até R$ 100</a>
+  <a class="chip" href="/ofertas/ate-200"<?= ($ate === 200.0) ? ' aria-current="page"' : '' ?>>Até R$ 200</a>
 </div>
 
 <p class="results-count"><?= number_format($total, 0, ',', '.') ?> ofertas disponíveis</p>
@@ -29,9 +29,15 @@ if (!empty($produtos)) {
 </div>
 
 <?php if ($totalPag > 1): ?>
+<?php
+$baseColPath = (!empty($faixa) && in_array((int) $faixa, [50, 100, 200], true))
+    ? '/ofertas/ate-' . (int) $faixa
+    : '/' . esc($col);
+$qSuffix = (empty($faixa) && $ate) ? '?ate=' . (int) $ate : '';
+?>
 <nav class="pagination" aria-label="Paginação">
   <?php for ($i = 1; $i <= min($totalPag, 15); $i++): ?>
-    <a href="/<?= esc($col) ?><?= $i > 1 ? '/pagina/' . $i : '' ?><?= $ate ? '?ate=' . (int) $ate : '' ?>" class="<?= $i === $pagina ? 'active' : '' ?>"><?= $i ?></a>
+    <a href="<?= $baseColPath ?><?= $i > 1 ? '/pagina/' . $i : '' ?><?= $qSuffix ?>" class="<?= $i === $pagina ? 'active' : '' ?>"><?= $i ?></a>
   <?php endfor; ?>
 </nav>
 <?php endif; ?>

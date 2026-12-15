@@ -268,3 +268,100 @@ function getSeoMetadataOverride(PDO $pdo, string $pageType, int $entityId = 0): 
         return null;
     }
 }
+
+/**
+ * Microcache em arquivo (storage/cache/) para aliviar queries pesadas da Home/sitemaps.
+ */
+function cacheRemember(string $key, int $ttlSeconds, callable $fn): mixed
+{
+    $dir = __DIR__ . '/../storage/cache';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $file = $dir . '/' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $key) . '.json';
+    if (is_file($file) && (time() - filemtime($file)) < $ttlSeconds) {
+        $raw = @file_get_contents($file);
+        if ($raw !== false) {
+            $decoded = json_decode($raw, true);
+            if ($decoded !== null) {
+                return $decoded;
+            }
+        }
+    }
+    $val = $fn();
+    @file_put_contents($file, json_encode($val, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    return $val;
+}
+
+/**
+ * Quantidade mínima de vendas para um produto entrar no sitemap e receber index,follow.
+ */
+function getMinSalesIndex(PDO $pdo): int
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+    $cached = 100;
+    try {
+        $v = $pdo->query("SELECT valor FROM seo_config WHERE chave = 'min_sales_index' LIMIT 1")->fetchColumn();
+        if ($v !== false && is_numeric($v)) {
+            $cached = max(0, (int) $v);
+        }
+    } catch (Throwable $e) {
+    }
+    return $cached;
+}
+
+/**
+ * Retorna o produto vencedor canônico se houver múltiplos produtos ativos com título idêntico.
+ * Se o produto atual já for o vencedor, retorna o próprio $p.
+ */
+function getProdutoCanonicalWinner(PDO $pdo, array $p): array
+{
+    $titulo = trim((string) ($p['titulo'] ?? ''));
+    if ($titulo === '') {
+        return $p;
+    }
+    $st = $pdo->prepare("
+        SELECT id, slug, titulo, score_comercial, vendas, comissao_extra
+        FROM produtos
+        WHERE ativo = 1 AND LOWER(TRIM(titulo)) = LOWER(TRIM(?))
+        ORDER BY score_comercial DESC, vendas DESC, comissao_extra DESC, id ASC
+        LIMIT 1
+    ");
+    $st->execute([$titulo]);
+    $winner = $st->fetch();
+    return $winner ?: $p;
+}
+
+/**
+ * Lista os produtos únicos e indexáveis (mesma regra do sitemap) para /mapa-do-site e sitemaps.
+ */
+function getProdutosIndexaveisLista(PDO $pdo): array
+{
+    $minSales = getMinSalesIndex($pdo);
+    $st = $pdo->prepare("
+        SELECT id, slug, titulo, atualizado_em, preco_atual, avaliacao, vendas, categoria_id
+        FROM produtos
+        WHERE ativo = 1
+          AND preco_atual > 0
+          AND imagem_url IS NOT NULL AND imagem_url != ''
+          AND vendas >= ?
+        ORDER BY comissao_extra DESC, score_comercial DESC, vendas DESC, id ASC
+    ");
+    $st->execute([$minSales]);
+    $rows = $st->fetchAll();
+
+    $vistos = [];
+    $unicos = [];
+    foreach ($rows as $r) {
+        $key = normalizarTituloDedup((string) $r['titulo']);
+        if ($key === '' || isset($vistos[$key])) {
+            continue;
+        }
+        $vistos[$key] = true;
+        $unicos[] = $r;
+    }
+    return $unicos;
+}

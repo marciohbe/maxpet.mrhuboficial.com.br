@@ -7,6 +7,7 @@
  * - Sitemap segmentado em sitemap index + shards (máx. 5.000 URLs por shard).
  */
 declare(strict_types=1);
+require_once __DIR__ . '/db.php';
 
 function truncarPalavras(string $s, int $max): string
 {
@@ -65,27 +66,24 @@ function descOferta(array $p): string
         ? (json_decode($p['atributos_json'], true) ?: [])
         : (array) ($p['atributos_json'] ?? []);
 
-    $partes = [];
-    $nomeCurto = truncarPalavras((string) $p['titulo'], 55);
-    $partes[] = "Confira {$nomeCurto}";
-
     $detalhes = [];
-    if (!empty($p['marca'])) $detalhes[] = 'marca ' . $p['marca'];
-    if (!empty($attrs['material'])) $detalhes[] = 'material ' . mb_strtolower((string) $attrs['material']);
+    if (!empty($p['marca'])) $detalhes[] = (string) $p['marca'];
     if (!empty($attrs['capacidade_peso'])) $detalhes[] = (string) $attrs['capacidade_peso'];
-    if (!empty($p['tipo_pet']) && $p['tipo_pet'] !== 'todos') {
-        $detalhes[] = 'para ' . mb_strtolower(tipoPetLabel((string) $p['tipo_pet']));
-    }
-    if ($detalhes) {
-        $partes[0] .= ' (' . implode(', ', array_slice($detalhes, 0, 2)) . ')';
-    }
+    elseif (!empty($attrs['material'])) $detalhes[] = mb_strtolower((string) $attrs['material']);
+    $detStr = $detalhes ? ' (' . implode(', ', array_slice($detalhes, 0, 2)) . ')' : '';
 
     $preco = formatarPreco((float) $p['preco_atual']);
     $aval = number_format((float) $p['avaliacao'], 1, ',', '.');
     $vendas = number_format((int) $p['vendas'], 0, ',', '.');
-    $partes[] = "por {$preco} na Shopee, avaliação {$aval} ({$vendas} vendas)";
-    $partes[] = 'Preço verificado pelo MaxPet.';
-    return otimizarDesc(implode('. ', $partes), 158);
+    $sufixo = "{$detStr} por {$preco} na Shopee. Nota {$aval} ({$vendas} vendas).";
+
+    $maxNome = max(25, 158 - mb_strlen($sufixo) - 1);
+    $nomeCurto = truncarPalavras((string) $p['titulo'], $maxNome);
+    $desc = $nomeCurto . $sufixo;
+    if (mb_strlen($desc) <= 145) {
+        $desc .= ' Confira!';
+    }
+    return truncarPalavras($desc, 158);
 }
 
 function titleCategoria(array $cat, int $pagina = 1): string
@@ -325,11 +323,15 @@ function gerarSitemapsSegmentados(PDO $pdo, string $rootDir): array
     $catUrls = [
         ['loc' => "{$base}/", 'changefreq' => 'daily', 'priority' => '1.0'],
         ['loc' => "{$base}/ofertas", 'changefreq' => 'daily', 'priority' => '0.9'],
+        ['loc' => "{$base}/ofertas/ate-50", 'changefreq' => 'daily', 'priority' => '0.8'],
+        ['loc' => "{$base}/ofertas/ate-100", 'changefreq' => 'daily', 'priority' => '0.8'],
+        ['loc' => "{$base}/ofertas/ate-200", 'changefreq' => 'daily', 'priority' => '0.8'],
         ['loc' => "{$base}/mais-vendidos", 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => "{$base}/achadinhos", 'changefreq' => 'daily', 'priority' => '0.9'],
         ['loc' => "{$base}/guias", 'changefreq' => 'weekly', 'priority' => '0.8'],
         ['loc' => "{$base}/comparativos", 'changefreq' => 'weekly', 'priority' => '0.8'],
         ['loc' => "{$base}/artigos", 'changefreq' => 'weekly', 'priority' => '0.8'],
+        ['loc' => "{$base}/mapa-do-site", 'changefreq' => 'daily', 'priority' => '0.6'],
         ['loc' => "{$base}/sobre", 'changefreq' => 'monthly', 'priority' => '0.5'],
         ['loc' => "{$base}/como-funciona", 'changefreq' => 'monthly', 'priority' => '0.5'],
         ['loc' => "{$base}/como-selecionamos-produtos", 'changefreq' => 'monthly', 'priority' => '0.5'],
@@ -355,6 +357,10 @@ function gerarSitemapsSegmentados(PDO $pdo, string $rootDir): array
                 $st = $pdo->prepare("SELECT COUNT(*) FROM produtos WHERE ativo=1 AND (tipo_pet=? OR tipo_pet='todos')");
                 $st->execute([$sub['tipo_pet']]);
                 $cnt = (int) $st->fetchColumn();
+            } elseif (in_array($sub['tipo_pet'], ['cao', 'gato'], true)) {
+                $st = $pdo->prepare("SELECT COUNT(*) FROM produtos WHERE ativo=1 AND subcategoria_slug=? AND (tipo_pet=? OR tipo_pet='todos')");
+                $st->execute([$sub['slug'], $sub['tipo_pet']]);
+                $cnt = (int) $st->fetchColumn();
             } else {
                 $st = $pdo->prepare("SELECT COUNT(*) FROM produtos WHERE ativo=1 AND subcategoria_slug=?");
                 $st->execute([$sub['slug']]);
@@ -374,14 +380,16 @@ function gerarSitemapsSegmentados(PDO $pdo, string $rootDir): array
     file_put_contents($sitemapsDir . '/categories.xml', buildSitemapUrlsetXml($catUrls));
     $shards[] = ['loc' => "{$base}/sitemaps/categories.xml", 'lastmod' => date('Y-m-d')];
 
-    // 2. products-001.xml, products-002.xml ... (máx 5.000 por arquivo)
+    // 2. products-001.xml ... apenas produtos únicos, com demanda mínima (min_sales_index) e sem duplicatas
     $shardMax = 5000;
-    $prods = $pdo->query("SELECT slug, atualizado_em FROM produtos WHERE ativo=1 ORDER BY comissao_extra DESC, score_comercial DESC, id ASC")->fetchAll();
+    $prods = getProdutosIndexaveisLista($pdo);
     $chunks = array_chunk($prods, $shardMax);
     if (empty($chunks)) $chunks = [[]];
+    $generatedProductFiles = [];
     foreach ($chunks as $idx => $chunk) {
         $num = str_pad((string) ($idx + 1), 3, '0', STR_PAD_LEFT);
         $fname = "products-{$num}.xml";
+        $generatedProductFiles[$fname] = true;
         $pUrls = [];
         $latest = null;
         foreach ($chunk as $p) {
@@ -391,6 +399,11 @@ function gerarSitemapsSegmentados(PDO $pdo, string $rootDir): array
         }
         file_put_contents($sitemapsDir . '/' . $fname, buildSitemapUrlsetXml($pUrls));
         $shards[] = ['loc' => "{$base}/sitemaps/{$fname}", 'lastmod' => $latest ?: date('Y-m-d')];
+    }
+    foreach (glob($sitemapsDir . '/products-*.xml') ?: [] as $oldFile) {
+        if (!isset($generatedProductFiles[basename($oldFile)])) {
+            @unlink($oldFile);
+        }
     }
 
     // 3. articles.xml & comparisons.xml
@@ -425,4 +438,167 @@ function gerarSitemapsSegmentados(PDO $pdo, string $rootDir): array
     file_put_contents(rtrim($rootDir, '/\\') . DIRECTORY_SEPARATOR . 'sitemap.xml', $idxXml);
 
     return $shards;
+}
+
+/**
+ * Avalia indexabilidade e canonical de uma página de oferta.
+ */
+function produtoIndexacaoMeta(PDO $pdo, array $p): array
+{
+    $selfCanon = SITE_URL . '/oferta/' . $p['slug'];
+    if ((int) ($p['ativo'] ?? 0) !== 1 || empty($p['imagem_url']) || (float) ($p['preco_atual'] ?? 0) <= 0) {
+        return ['indexable' => false, 'robots' => 'noindex, follow', 'canonical' => $selfCanon, 'reason' => 'incomplete'];
+    }
+    $winner = getProdutoCanonicalWinner($pdo, $p);
+    if (!empty($winner['id']) && (int) $winner['id'] !== (int) $p['id']) {
+        return [
+            'indexable' => false,
+            'robots' => 'noindex, follow',
+            'canonical' => SITE_URL . '/oferta/' . $winner['slug'],
+            'reason' => 'duplicate_title',
+        ];
+    }
+    $minSales = getMinSalesIndex($pdo);
+    if ((int) ($p['vendas'] ?? 0) < $minSales) {
+        return ['indexable' => false, 'robots' => 'noindex, follow', 'canonical' => $selfCanon, 'reason' => 'below_min_sales'];
+    }
+    return ['indexable' => true, 'robots' => 'index, follow', 'canonical' => $selfCanon, 'reason' => 'ok'];
+}
+
+/**
+ * Gera insight de preço por unidade/kg, checklist contextual e FAQ para enriquecer páginas /oferta/*.
+ */
+function guiaContextualOferta(array $p): array
+{
+    $attrs = is_string($p['atributos_json'] ?? null)
+        ? (json_decode($p['atributos_json'], true) ?: [])
+        : (array) ($p['atributos_json'] ?? []);
+
+    $unitPriceText = null;
+    $preco = (float) ($p['preco_atual'] ?? 0);
+    if ($preco > 0 && !empty($attrs['quantidade']) && (int) $attrs['quantidade'] > 1) {
+        $qtd = (int) $attrs['quantidade'];
+        $unitPriceText = 'Custo unitário estimado: ' . formatarPreco($preco / $qtd) . " por unidade (embalagem com {$qtd}).";
+    } elseif ($preco > 0 && !empty($attrs['capacidade_peso'])) {
+        if (preg_match('/(\d+(?:[.,]\d+)?)\s*(kg|g|l|litros?|ml)/i', (string) $attrs['capacidade_peso'], $m)) {
+            $num = (float) str_replace(',', '.', $m[1]);
+            $u = mb_strtolower($m[2]);
+            if ($num > 0) {
+                if ($u === 'kg') {
+                    $unitPriceText = 'Custo estimado por kg: ' . formatarPreco($preco / $num) . '/kg.';
+                } elseif ($u === 'g' && $num >= 100) {
+                    $unitPriceText = 'Custo estimado por kg: ' . formatarPreco(($preco / $num) * 1000) . '/kg.';
+                } elseif (in_array($u, ['l', 'litro', 'litros'], true)) {
+                    $unitPriceText = 'Custo estimado por litro: ' . formatarPreco($preco / $num) . '/L.';
+                }
+            }
+        }
+    }
+
+    $sub = (string) ($p['subcategoria_slug'] ?? '');
+    $catSlug = (string) ($p['categoria_slug'] ?? '');
+    $checklists = [
+        'areia-higienica' => [
+            'Avalie o tipo de grão (mandioca, milho, bentonita ou sílica) e a formação de torrões.',
+            'Compare o rendimento por kg conforme a quantidade de gatos na casa.',
+            'Confira nas avaliações da Shopee se há baixa poeira e controle de odor.',
+        ],
+        'tapetes-higienicos' => [
+            'Verifique as dimensões reais (ex.: 60x50 cm vs 80x60 cm) para o porte do cão.',
+            'Compare o preço por unidade do pacote antes de fechar a compra.',
+            'Confirme presença de gel absorvente, barreira antivazamento e fita adesiva.',
+        ],
+        'fontes-de-agua' => [
+            'Prefira reservatório em aço inox ou plástico livre de BPA para facilitar a higienização.',
+            'Confira a voltagem ou alimentação USB da bomba e a disponibilidade de filtros refil.',
+            'Cheque nos comentários se a bomba opera de forma silenciosa para o gato se adaptar.',
+        ],
+        'arranhadores' => [
+            'Observe a altura e estabilidade da base para o gato conseguir se esticar por completo.',
+            'Sisal natural ou papelão denso oferecem maior durabilidade no uso diário.',
+            'Posicione o arranhador próximo ao local onde o gato costuma dormir ou marcar território.',
+        ],
+        'racoes' => [
+            'Confira a faixa etária (filhote, adulto, sênior) e se é indicada para animais castrados.',
+            'Leia a composição e a quantidade diária recomendada pelo fabricante na embalagem.',
+            'Verifique a data de validade e a reputação do vendedor na Shopee antes do pagamento.',
+        ],
+    ];
+
+    $checklist = $checklists[$sub] ?? match ($catSlug) {
+        'saude-e-bem-estar' => [
+            'Confirme a faixa de peso exata do seu pet indicada na bula antes da compra.',
+            'Verifique lote, validade e se a loja na Shopee possui histórico sólido de envios.',
+            'Consulte um médico-veterinário antes de iniciar antipulgas, vermífugos ou suplementos.',
+        ],
+        'camas-e-passeio' => [
+            'Meça o pet deitado ou a circunferência do peito/pescoço antes de escolher o tamanho.',
+            'Dê preferência a tecidos laváveis, costuras reforçadas e fundo impermeável.',
+            'Leia fotos reais de compradores na Shopee para confirmar acabamento e medidas.',
+        ],
+        default => [
+            'Compare o preço atual com o histórico monitorado para identificar economia real.',
+            'Verifique dimensões, peso ou quantidade na descrição do vendedor na Shopee.',
+            'Confira avaliações recentes com fotos e o prazo de envio para o seu CEP.',
+        ],
+    };
+
+    $nomeCurto = truncarPalavras((string) $p['titulo'], 70);
+    $faq = [
+        [
+            'q' => "Vale a pena comprar {$nomeCurto} pela Shopee?",
+            'a' => 'Este anúncio soma ' . number_format((int) $p['vendas'], 0, ',', '.') . ' vendas e nota média ' . number_format((float) $p['avaliacao'], 1, ',', '.') . ' de 5 na Shopee Brasil. Antes de finalizar, confira o frete e variações de tamanho/sabor no anúncio oficial.',
+        ],
+        [
+            'q' => 'O preço exibido no MaxPet está atualizado?',
+            'a' => 'O valor de ' . formatarPreco($preco) . ' foi verificado via Shopee Affiliate Open API em ' . date('d/m/Y', strtotime((string) ($p['ultima_verificacao'] ?: $p['atualizado_em']))) . '. Como promoções relâmpago mudam a qualquer momento, confirme o valor final na Shopee.',
+        ],
+    ];
+
+    return [
+        'unit_price_text' => $unitPriceText,
+        'checklist' => $checklist,
+        'faq' => $faq,
+    ];
+}
+
+/**
+ * Envia URLs prioritárias para IndexNow (Bing, ChatGPT Search / OAI, Seznam, Yandex).
+ */
+function enviarIndexNow(array $urls, int $maxUrls = 200): array
+{
+    $urls = array_values(array_unique(array_filter($urls, fn($u) => is_string($u) && str_starts_with($u, 'https://'))));
+    if (empty($urls)) {
+        return ['ok' => false, 'sent' => 0, 'http' => 0, 'error' => 'Sem URLs válidas'];
+    }
+    $urls = array_slice($urls, 0, $maxUrls);
+    $key = 'b8fd9cfb95aa4fc493fda9d384faba9b';
+    $host = parse_url(SITE_URL, PHP_URL_HOST) ?: 'www.maxpet.mrhuboficial.com.br';
+    $payload = json_encode([
+        'host' => $host,
+        'key' => $key,
+        'keyLocation' => rtrim(SITE_URL, '/') . '/' . $key . '.txt',
+        'urlList' => $urls,
+    ], JSON_UNESCAPED_SLASHES);
+
+    $ch = curl_init('https://api.indexnow.org/indexnow');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json; charset=utf-8'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_CONNECTTIMEOUT => 5,
+    ]);
+    $resp = curl_exec($ch);
+    $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    return [
+        'ok' => ($http >= 200 && $http < 300),
+        'sent' => count($urls),
+        'http' => $http,
+        'error' => $err ?: (string) $resp,
+    ];
 }

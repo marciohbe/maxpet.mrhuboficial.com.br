@@ -74,8 +74,12 @@ RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimenta
 RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao)/?$ index.php?rota=hub&path=/$1 [L,QSA]
 
 # --- Coleções comerciais ---
+RewriteRule ^ofertas/ate-(50|100|200)/pagina/([0-9]+)/?$ index.php?rota=colecao&colecao=ofertas&faixa=$1&pagina=$2 [L,QSA]
+RewriteRule ^ofertas/ate-(50|100|200)/?$ index.php?rota=colecao&colecao=ofertas&faixa=$1 [L,QSA]
 RewriteRule ^(ofertas|cupons|mais-vendidos|achadinhos)/pagina/([0-9]+)/?$ index.php?rota=colecao&colecao=$1&pagina=$2 [L,QSA]
 RewriteRule ^(ofertas|cupons|mais-vendidos|achadinhos)/?$ index.php?rota=colecao&colecao=$1 [L,QSA]
+RewriteRule ^mapa-do-site/pagina/([0-9]+)/?$ index.php?rota=mapa_do_site&pagina=$1 [L,QSA]
+RewriteRule ^mapa-do-site/?$ index.php?rota=mapa_do_site [L,QSA]
 
 # --- Guias, Comparativos e Artigos (GEO/AEO) ---
 RewriteRule ^(guias|comparativos|artigos)/([a-z0-9-]+)/?$ index.php?rota=editorial_detalhe&tipo=$1&slug=$2 [L,QSA]

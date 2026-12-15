@@ -103,6 +103,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($acao === 'gerar_sitemaps') {
             $shards = gerarSitemapsSegmentados($pdo, __DIR__ . '/..');
             $msg = 'Sitemaps segmentados regenerados (' . count($shards) . ' shards).';
+        } elseif ($acao === 'salvar_min_sales') {
+            $minSales = max(0, min(5000, (int) ($_POST['min_sales_index'] ?? 100)));
+            $pdo->prepare("INSERT INTO seo_config (chave, valor) VALUES ('min_sales_index', ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)")
+                ->execute([(string) $minSales]);
+            $shards = gerarSitemapsSegmentados($pdo, __DIR__ . '/..');
+            $msg = "Filtro min_sales_index atualizado para {$minSales} e sitemaps regenerados (" . count($shards) . " shards).";
+        } elseif ($acao === 'enviar_indexnow') {
+            $base = rtrim(SITE_URL, '/');
+            $urls = ["{$base}/", "{$base}/ofertas", "{$base}/ofertas/ate-50", "{$base}/ofertas/ate-100", "{$base}/ofertas/ate-200", "{$base}/cachorros", "{$base}/gatos", "{$base}/guias", "{$base}/comparativos", "{$base}/mapa-do-site"];
+            foreach ($pdo->query("SELECT slug FROM categorias WHERE ativo=1") as $c) $urls[] = "{$base}/categoria/" . $c['slug'];
+            foreach ($pdo->query("SELECT url_path FROM subcategorias WHERE ativo=1") as $sc) $urls[] = $base . $sc['url_path'];
+            foreach ($pdo->query("SELECT tipo, slug FROM conteudos_editoriais WHERE status='publicado'") as $ed) {
+                $tp = $ed['tipo'] === 'comparativo' ? 'comparativos' : ($ed['tipo'] === 'artigo' ? 'artigos' : 'guias');
+                $urls[] = "{$base}/{$tp}/" . $ed['slug'];
+            }
+            foreach (array_slice(getProdutosIndexaveisLista($pdo), 0, 150) as $pr) $urls[] = "{$base}/oferta/" . $pr['slug'];
+            $resIn = enviarIndexNow($urls, 200);
+            $msg = $resIn['ok'] ? "IndexNow enviado com sucesso ({$resIn['sent']} URLs, HTTP {$resIn['http']})." : "IndexNow retornou HTTP {$resIn['http']}: {$resIn['error']}";
         } elseif ($acao === 'salvar_meta') {
             $pt = trim((string) ($_POST['page_type'] ?? 'home'));
             $eid = (int) ($_POST['entity_id'] ?? 0);
@@ -181,11 +199,20 @@ $subBaixaCobertura = $pdo->query("
   </section>
 
   <section>
-    <h2>Controle de Sitemaps Segmentados</h2>
-    <form method="post">
+    <h2>Controle de Sitemaps Segmentados & IndexNow</h2>
+    <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
       <input type="hidden" name="acao" value="gerar_sitemaps">
       <button type="submit">Regenerar Sitemap Index & Shards</button>
       <a class="btn" href="/sitemap.xml" target="_blank">Abrir /sitemap.xml</a>
+    </form>
+    <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+      <input type="hidden" name="acao" value="salvar_min_sales">
+      <label>Vendas mínimas para indexação (/oferta/*): <input type="number" name="min_sales_index" min="0" max="5000" value="<?= (int) getMinSalesIndex($pdo) ?>"></label>
+      <button type="submit">Aplicar Gate & Regenerar</button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="acao" value="enviar_indexnow">
+      <button type="submit">Enviar URLs Prioritárias para IndexNow (Bing / IA)</button>
     </form>
   </section>
 

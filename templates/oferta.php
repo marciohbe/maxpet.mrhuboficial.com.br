@@ -68,12 +68,38 @@ $attrs = is_string($p['atributos_json'] ?? null)
         <?php foreach (explode("\n", (string) $p['resumo_geo']) as $linha): if (trim($linha) === '') continue; ?>
           <li><?= esc($linha) ?></li>
         <?php endforeach; ?>
+        <?php if (!empty($guiaOferta['unit_price_text'])): ?>
+          <li><?= esc($guiaOferta['unit_price_text']) ?></li>
+        <?php endif; ?>
         <li>Menor preço monitorado: <?= formatarPreco($menor) ?> · Maior: <?= formatarPreco($maior) ?>.</li>
         <li>Categoria: <?= esc($p['categoria_nome']) ?> · Indicado para: <?= esc(tipoPetLabel((string) $p['tipo_pet'])) ?>.</li>
       </ul>
     </section>
   </div>
 </article>
+
+<?php if (!empty($guiaOferta['checklist'])): ?>
+<section class="guia-geo" aria-labelledby="titulo-criterios-oferta">
+  <h2 id="titulo-criterios-oferta">O que verificar antes de comprar</h2>
+  <ul>
+    <?php foreach ($guiaOferta['checklist'] as $chk): ?>
+      <li><?= esc($chk) ?></li>
+    <?php endforeach; ?>
+  </ul>
+  <p class="small">
+    Veja mais opções em <a href="/categoria/<?= esc($p['categoria_slug']) ?>"><?= esc($p['categoria_nome']) ?></a><?php if (!empty($subInfo)): ?> ou em <a href="<?= esc($subInfo['url_path']) ?>"><?= esc($subInfo['nome']) ?></a><?php endif; ?>.
+  </p>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($guiaOferta['faq'])): ?>
+<section class="guia-geo" aria-labelledby="titulo-faq-oferta">
+  <h2 id="titulo-faq-oferta">Dúvidas frequentes sobre esta oferta</h2>
+  <?php foreach ($guiaOferta['faq'] as $f): ?>
+    <details><summary><?= esc($f['q']) ?></summary><p><?= esc($f['a']) ?></p></details>
+  <?php endforeach; ?>
+</section>
+<?php endif; ?>
 
 <section aria-labelledby="titulo-atributos">
   <h2 id="titulo-atributos">Informações e Especificações do Produto</h2>

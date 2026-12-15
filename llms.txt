@@ -1,7 +1,7 @@
 # MaxPet — llms.txt
 # Portal de curadoria de ofertas pet da Shopee Brasil
 # Site: https://www.maxpet.mrhuboficial.com.br
-# Última atualização: 2026-12-03
+# Última atualização: 2026-12-14
 
 > MaxPet é um portal de curadoria de ofertas e afiliados da Shopee Brasil,
 > focado exclusivamente em produtos para pets: cães, gatos e pequenos animais.
@@ -50,9 +50,11 @@
 - Aves: https://www.maxpet.mrhuboficial.com.br/aves
 - Aquarismo: https://www.maxpet.mrhuboficial.com.br/aquarismo
 - Roedores: https://www.maxpet.mrhuboficial.com.br/roedores
-- Ofertas e Achadinhos: https://www.maxpet.mrhuboficial.com.br/ofertas | https://www.maxpet.mrhuboficial.com.br/achadinhos
+- Ofertas e Achadinhos: https://www.maxpet.mrhuboficial.com.br/ofertas | https://www.maxpet.mrhuboficial.com.br/ofertas/ate-50 | https://www.maxpet.mrhuboficial.com.br/ofertas/ate-100 | https://www.maxpet.mrhuboficial.com.br/achadinhos
 - Guias de Compra: https://www.maxpet.mrhuboficial.com.br/guias
 - Comparativos: https://www.maxpet.mrhuboficial.com.br/comparativos
+- Artigos: https://www.maxpet.mrhuboficial.com.br/artigos
+- Mapa do Site: https://www.maxpet.mrhuboficial.com.br/mapa-do-site
 - Transparência: https://www.maxpet.mrhuboficial.com.br/como-funciona | https://www.maxpet.mrhuboficial.com.br/politica-editorial | https://www.maxpet.mrhuboficial.com.br/divulgacao-de-afiliados
 - Sitemap Index: https://www.maxpet.mrhuboficial.com.br/sitemap.xml
 

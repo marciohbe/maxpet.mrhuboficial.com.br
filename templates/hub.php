@@ -11,6 +11,17 @@ if (!empty($produtos)) {
     jsonLd(itemListLd($sub['h1'], $canonical, $produtos));
 }
 $faq = json_decode((string) ($sub['faq_json'] ?? '[]'), true) ?: [];
+if (!empty($faq)) {
+    jsonLd([
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => array_map(fn($f) => [
+            '@type' => 'Question',
+            'name' => (string) $f['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => (string) $f['a']],
+        ], $faq),
+    ]);
+}
 ?>
 <nav class="breadcrumb" aria-label="Você está aqui">
   <a href="/">Home</a>

@@ -30,15 +30,33 @@ switch ($rota) {
         if (!empty($_GET['pet'])) {
             $filtros['tipo_pet'] = $_GET['pet'];
             $robotsMeta = 'noindex, follow';
+            $homeData = [
+                'destaques' => listProdutos($pdo, $filtros, 8, 0, 'comercial'),
+                'caesDestaque' => listProdutos($pdo, ['tipo_pet' => 'cao'], 4, 0, 'comercial'),
+                'gatosDestaque' => listProdutos($pdo, ['tipo_pet' => 'gato'], 4, 0, 'comercial'),
+                'achadinhos' => listProdutos($pdo, ['preco_max' => 60], 4, 0, 'comercial'),
+                'maisVendidos' => listProdutos($pdo, $filtros, 4, 0, 'vendas'),
+                'recentes' => listProdutos($pdo, $filtros, 4, 0, 'recentes'),
+                'guiasHome' => getConteudosEditoriais($pdo, null, 'publicado', 6),
+                'subcatsDestaque' => array_slice(getSubcategorias($pdo), 0, 14),
+                'totalOfertasAtivas' => countProdutos($pdo),
+            ];
+        } else {
+            $homeData = cacheRemember('home_v3', 600, static function () use ($pdo): array {
+                return [
+                    'destaques' => listProdutos($pdo, [], 8, 0, 'comercial'),
+                    'caesDestaque' => listProdutos($pdo, ['tipo_pet' => 'cao'], 4, 0, 'comercial'),
+                    'gatosDestaque' => listProdutos($pdo, ['tipo_pet' => 'gato'], 4, 0, 'comercial'),
+                    'achadinhos' => listProdutos($pdo, ['preco_max' => 60], 4, 0, 'comercial'),
+                    'maisVendidos' => listProdutos($pdo, [], 4, 0, 'vendas'),
+                    'recentes' => listProdutos($pdo, [], 4, 0, 'recentes'),
+                    'guiasHome' => getConteudosEditoriais($pdo, null, 'publicado', 6),
+                    'subcatsDestaque' => array_slice(getSubcategorias($pdo), 0, 14),
+                    'totalOfertasAtivas' => countProdutos($pdo),
+                ];
+            });
         }
-        $destaques = listProdutos($pdo, $filtros, 8, 0, 'comercial');
-        $caesDestaque = listProdutos($pdo, ['tipo_pet' => 'cao'], 4, 0, 'comercial');
-        $gatosDestaque = listProdutos($pdo, ['tipo_pet' => 'gato'], 4, 0, 'comercial');
-        $achadinhos = listProdutos($pdo, ['preco_max' => 60], 4, 0, 'comercial');
-        $maisVendidos = listProdutos($pdo, $filtros, 4, 0, 'vendas');
-        $recentes = listProdutos($pdo, $filtros, 4, 0, 'recentes');
-        $guiasHome = getConteudosEditoriais($pdo, null, 'publicado', 6);
-        $subcatsDestaque = array_slice(getSubcategorias($pdo), 0, 12);
+        extract($homeData);
 
         $title = 'MaxPet | Ofertas Pet e Produtos para Cachorros e Gatos';
         $desc = 'Encontre ofertas de produtos pet, rações, brinquedos, acessórios e itens de higiene para cachorros, gatos e outros animais. Descubra ofertas e economize com o MaxPet.';
@@ -85,6 +103,9 @@ switch ($rota) {
             $filtros['tipo_pet'] = $sub['tipo_pet'];
         } else {
             $filtros['subcategoria_slug'] = $sub['slug'];
+            if (in_array((string) ($sub['tipo_pet'] ?? ''), ['cao', 'gato'], true)) {
+                $filtros['tipo_pet'] = $sub['tipo_pet'];
+            }
         }
         $temFiltroParam = false;
         if (!empty($_GET['preco_max'])) { $filtros['preco_max'] = (float) $_GET['preco_max']; $temFiltroParam = true; }
@@ -113,6 +134,7 @@ switch ($rota) {
 
     case 'colecao':
         $col = (string) ($_GET['colecao'] ?? 'ofertas');
+        $faixa = !empty($_GET['faixa']) ? (int) $_GET['faixa'] : null;
         $ate = !empty($_GET['ate']) ? (float) $_GET['ate'] : null;
         $ordem = $_GET['ordem'] ?? 'comercial';
 
@@ -152,11 +174,14 @@ switch ($rota) {
         ];
         $cfg = $metaMap[$col] ?? $metaMap['ofertas'];
         $filtros = $cfg['filtros'];
-        if ($ate !== null && $ate > 0) {
+        $limitePreco = $faixa ?: $ate;
+        if ($faixa && in_array($faixa, [50, 100, 200], true)) {
+            $filtros = ['preco_max' => (float) $faixa];
+        } elseif ($ate !== null && $ate > 0) {
             $filtros['preco_max'] = $ate;
             $robotsMeta = 'noindex, follow';
         }
-        $ordemUse = $_GET['ordem'] ?? $cfg['ordem'];
+        $ordemUse = $_GET['ordem'] ?? ($faixa ? 'comercial' : $cfg['ordem']);
         if (!empty($_GET['ordem'])) {
             $robotsMeta = 'noindex, follow';
         }
@@ -165,9 +190,16 @@ switch ($rota) {
         $pagina = min($pagina, $totalPag);
         $produtos = listProdutos($pdo, $filtros, $perPage, ($pagina - 1) * $perPage, $ordemUse);
 
-        $title = $ate ? "Produtos Pet até R$ " . (int) $ate . " em Oferta | MaxPet" : $cfg['title'];
-        $desc = $cfg['desc'];
-        $canonical = SITE_URL . '/' . $col . ($pagina > 1 ? "/pagina/{$pagina}" : '');
+        if ($faixa && in_array($faixa, [50, 100, 200], true)) {
+            $title = "Produtos Pet até R$ {$faixa} em Oferta na Shopee | MaxPet";
+            $desc = "Melhores produtos e acessórios pet até R$ {$faixa} na Shopee Brasil com avaliação 4,5+ e preço verificado diariamente.";
+            $canonical = SITE_URL . "/ofertas/ate-{$faixa}" . ($pagina > 1 ? "/pagina/{$pagina}" : '');
+        } else {
+            $title = $ate ? "Produtos Pet até R$ " . (int) $ate . " em Oferta | MaxPet" : $cfg['title'];
+            $desc = $cfg['desc'];
+            $canonical = SITE_URL . '/' . $col . ($pagina > 1 ? "/pagina/{$pagina}" : '');
+        }
+        $ate = $limitePreco ? (float) $limitePreco : null;
         include __DIR__ . '/templates/colecao.php';
         break;
 
@@ -241,21 +273,47 @@ switch ($rota) {
             ? $pdo->query("SELECT nome, url_path FROM subcategorias WHERE slug=" . $pdo->quote((string) $p['subcategoria_slug']) . " LIMIT 1")->fetch()
             : null;
 
+        $idxMeta = produtoIndexacaoMeta($pdo, $p);
+        $robotsMeta = $idxMeta['robots'];
+        $guiaOferta = guiaContextualOferta($p);
+
         $title = titleOferta($p);
         $desc = descOferta($p);
         $ogImage = $p['imagem_url'] ?? '';
-        $canonical = SITE_URL . '/oferta/' . $p['slug'];
+        $canonical = $idxMeta['canonical'];
         include __DIR__ . '/templates/oferta.php';
         break;
 
     case 'loja':
         $loja = getLojaBySlug($pdo, $slug);
         if (!$loja) { http_response_code(404); include __DIR__ . '/templates/404.php'; break; }
+        $totalLoja = countProdutos($pdo, ['loja_id' => (int) $loja['id']]);
+        if ($totalLoja < 5) {
+            $robotsMeta = 'noindex, follow';
+        }
         $produtos = listProdutos($pdo, ['loja_id' => (int) $loja['id']], 24, 0, 'comercial');
         $title = otimizarTitle('Ofertas Pet da Loja ' . $loja['nome'] . ' na Shopee');
         $desc = 'Ofertas pet da loja ' . $loja['nome'] . ' na Shopee Brasil com preço verificado. Avaliação da loja: ' . number_format((float) ($loja['avaliacao'] ?? 0), 1, ',', '.') . ' de 5.';
         $canonical = SITE_URL . '/loja/' . $loja['slug'];
         include __DIR__ . '/templates/loja.php';
+        break;
+
+    case 'mapa_do_site':
+        $subcatsMapa = getSubcategorias($pdo);
+        $guiasMapa = getConteudosEditoriais($pdo, null, 'publicado', 100);
+        $prodsIdx = cacheRemember('mapa_prods_idx', 900, static fn() => getProdutosIndexaveisLista($pdo));
+        $porPagMapa = 120;
+        $totalMapa = count($prodsIdx);
+        $totalPagMapa = max(1, (int) ceil($totalMapa / $porPagMapa));
+        $pagina = min($pagina, $totalPagMapa);
+        $prodsMapa = array_slice($prodsIdx, ($pagina - 1) * $porPagMapa, $porPagMapa);
+
+        $title = $pagina > 1
+            ? "Mapa do Site — Ofertas Verificadas Pág. {$pagina} | MaxPet"
+            : 'Mapa do Site: Categorias, Guias e Ofertas Pet | MaxPet';
+        $desc = 'Navegue por todas as categorias, subcategorias, guias de compra, comparativos e ofertas pet verificadas no MaxPet.';
+        $canonical = SITE_URL . '/mapa-do-site' . ($pagina > 1 ? "/pagina/{$pagina}" : '');
+        include __DIR__ . '/templates/mapa-do-site.php';
         break;
 
     case 'busca':

@@ -30,7 +30,7 @@ $iconesCategoria = [
       <a class="chip" href="/roedores">Roedores</a>
     </div>
     <div class="hero-stats">
-      <div><strong>5.000+</strong><span>ofertas ativas monitoradas</span></div>
+      <div><strong><?= number_format((int) ($totalOfertasAtivas ?? 5000), 0, ',', '.') ?>+</strong><span>ofertas ativas monitoradas</span></div>
       <div><strong>4,5+</strong><span>avaliação mínima verificada</span></div>
       <div><strong>Diário</strong><span>atualização de preços</span></div>
     </div>
@@ -76,11 +76,19 @@ $iconesCategoria = [
     <a href="/achadinhos">Explorar achadinhos</a>
   </div>
   <div class="filters">
-    <a class="chip" href="/ofertas?ate=50">Produtos pet até R$ 50</a>
-    <a class="chip" href="/ofertas?ate=100">Produtos pet até R$ 100</a>
-    <a class="chip" href="/ofertas?ate=200">Produtos pet até R$ 200</a>
+    <a class="chip" href="/ofertas/ate-50">Produtos pet até R$ 50</a>
+    <a class="chip" href="/ofertas/ate-100">Produtos pet até R$ 100</a>
+    <a class="chip" href="/ofertas/ate-200">Produtos pet até R$ 200</a>
     <a class="chip" href="/mais-vendidos">Mais vendidos na Shopee</a>
   </div>
+  <?php if (!empty($subcatsDestaque)): ?>
+  <div class="filters" aria-label="Subcategorias populares">
+    <?php foreach ($subcatsDestaque as $sd): ?>
+      <?php if (in_array($sd['slug'], ['cachorros', 'gatos'], true)) continue; ?>
+      <a class="chip" href="<?= esc($sd['url_path']) ?>"><?= esc(($sd['parent_slug'] ? ucfirst($sd['parent_slug']) . ': ' : '') . $sd['nome']) ?></a>
+    <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
 </section>
 
 <section aria-labelledby="titulo-achadinhos">

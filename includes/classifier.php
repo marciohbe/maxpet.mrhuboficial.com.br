@@ -134,9 +134,9 @@ function classificarProduto(array $p, array $pesos): array
     $catId = (int) ($p['categoria_id'] ?? 0);
 
     // 1. Tipo de pet por palavra inteira (ordem específica antes de genéricos)
-    $isAves = contemTermo($norm, ['calopsita', 'periquito', 'passaro', 'passaros', 'ave', 'aves', 'canario', 'agapornis', 'viveiro']);
-    $isAquario = contemTermo($norm, ['aquario', 'aquarios', 'peixe', 'peixes', 'betta', 'aquarismo']);
-    $isRoedor = contemTermo($norm, ['hamster', 'coelho', 'coelhos', 'porquinho da india', 'roedor', 'roedores', 'chinchila', 'furao']);
+    $isAves = contemTermo($norm, ['calopsita', 'calopsitas', 'periquito', 'periquitos', 'passaro', 'passaros', 'ave', 'aves', 'canario', 'agapornis', 'viveiro', 'gaiola passaro', 'poleiro']);
+    $isAquario = contemTermo($norm, ['aquario', 'aquarios', 'peixe', 'peixes', 'betta', 'aquarismo', 'bomba submersa', 'filtro aquario', 'termostato aquario', 'luminaria aquario']);
+    $isRoedor = contemTermo($norm, ['hamster', 'hamsters', 'coelho', 'coelhos', 'porquinho da india', 'roedor', 'roedores', 'chinchila', 'furao', 'serragem', 'feno']);
     $isGato = contemTermo($norm, ['gato', 'gatos', 'gatinho', 'gatinha', 'felino', 'felinos', 'catnip', 'arranhador', 'areia sanitaria', 'areia higienica', 'pipicat', 'viva verde', 'whiskas', 'churu']);
     $isCao = contemTermo($norm, ['cachorro', 'cachorros', 'cao', 'caes', 'canino', 'caninos', 'filhote', 'pedigree', 'simparic', 'bravecto', 'nexgard', 'tapete higienico', 'bifinho']);
 
