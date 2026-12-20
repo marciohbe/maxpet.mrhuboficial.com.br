@@ -14,6 +14,10 @@
           <li><a href="/cachorros">Produtos para Cachorros</a></li>
           <li><a href="/gatos">Produtos para Gatos</a></li>
           <li><a href="/higiene-e-cuidados">Higiene e Cuidados</a></li>
+          <li><a href="/saude-e-bem-estar">Saúde e Bem-Estar</a></li>
+          <li><a href="/banho-e-tosa">Banho e Tosa</a></li>
+          <li><a href="/roupas-e-acessorios">Roupas e Acessórios</a></li>
+          <li><a href="/transporte-e-viagem">Transporte e Viagem</a></li>
           <li><a href="/alimentacao">Alimentação Pet</a></li>
           <li><a href="/tecnologia-pet">Tecnologia Pet</a></li>
           <li><a href="/aves">Produtos para Aves</a></li>

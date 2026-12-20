@@ -11,7 +11,7 @@
  */
 declare(strict_types=1);
 
-function shopeeGraphQL(string $query, array $variables = [], int $maxRetries = 2): array
+function shopeeGraphQL(string $query, array $variables = [], int $maxRetries = 4): array
 {
     $payload = json_encode(['query' => $query, 'variables' => $variables], JSON_UNESCAPED_SLASHES);
     if ($payload === false) {
@@ -70,7 +70,7 @@ function shopeeGraphQL(string $query, array $variables = [], int $maxRetries = 2
             throw new RuntimeException($transientErr ?? 'Erro desconhecido Shopee');
         }
         $attempt++;
-        usleep(400000 * $attempt);
+        usleep(500000 * $attempt + random_int(50000, 250000));
     }
 }
 

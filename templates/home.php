@@ -12,6 +12,13 @@ $iconesCategoria = [
   'saude-e-bem-estar' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9C.9 8.5 2.5 5 6 5c2 0 3.5 1 4.5 2.5l1.5 2 1.5-2C14.5 6 16 5 18 5c3.5 0 5.1 3.5 3.5 7-2.5 4.5-9.5 9-9.5 9z"/></svg>',
   'camas-e-passeio' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 18v-6a2 2 0 012-2h14a2 2 0 012 2v6"/><path d="M3 18h18v2H3zM6 10V7a2 2 0 012-2h8a2 2 0 012 2v3"/></svg>',
   'brinquedos-pet' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3c3 3 3 15 0 18M3 12h18"/></svg>',
+  'roupas-e-acessorios-pet' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 2h4l4-2 3 5-3 2v9H6v-9L3 9l3-5z"/></svg>',
+  'transporte-e-viagem-pet' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M7 12h10M7 16h10"/></svg>',
+  'tecnologia-pet' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  'banho-e-tosa-profissional' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+  'aves-e-passaros' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 7h.01M3.4 18H12a8 8 0 008-8V7a4 4 0 00-7.28-2.3L2 20"/><path d="M20 7l2 .5-2 .5"/></svg>',
+  'aquarismo-e-peixes' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><path d="M2 12l-1-3v6l1-3z"/><circle cx="16" cy="11" r="1"/></svg>',
+  'roedores-e-pequenos-animais' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="7"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><path d="M11 14h2"/></svg>',
 ];
 ?>
 
@@ -23,8 +30,12 @@ $iconesCategoria = [
     <div class="filters" role="group" aria-label="Explorar por animal ou seção">
       <a class="chip" href="/cachorros">Cachorros</a>
       <a class="chip" href="/gatos">Gatos</a>
+      <a class="chip" href="/roupas-e-acessorios">Roupas</a>
+      <a class="chip" href="/transporte-e-viagem">Transporte</a>
       <a class="chip" href="/tecnologia-pet">Tecnologia Pet</a>
-      <a class="chip" href="/higiene-e-cuidados">Higiene e Cuidados</a>
+      <a class="chip" href="/banho-e-tosa">Banho e Tosa</a>
+      <a class="chip" href="/higiene-e-cuidados">Higiene</a>
+      <a class="chip" href="/saude-e-bem-estar">Saúde</a>
       <a class="chip" href="/aves">Aves</a>
       <a class="chip" href="/aquarismo">Aquarismo</a>
       <a class="chip" href="/roedores">Roedores</a>

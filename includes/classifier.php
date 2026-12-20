@@ -42,6 +42,11 @@ function extrairMarca(string $titulo): ?string
         'ZeeDog', 'Kemei', 'Woof', 'The Pets Brasil', 'Savana', 'Herbalvet',
         'Meau', 'Canex', 'Endogard', 'Milbemax', 'Credeli', 'Zoetis', 'MSD',
         'Elanco', 'Bayer', 'Boehringer', 'Trixie', 'PetSafe', 'Xiaomi',
+        'Sera', 'Alcon', 'Nutrópica', 'Nutropica', 'Megazoo', 'Poytara',
+        'Pet Clean', 'Virbac', 'Vetbras', 'Mundo Animal', 'Biovet', 'Avert',
+        'Docg', 'Andis', 'Wahl', 'Sarlo Better', 'Hopar', 'Boyu', 'Ocean Tech',
+        'Minas Pet', 'Jel Plast', 'Zoopet', 'Savana Pet', 'Bravery', 'Biofresh',
+        'Guabi', 'Quatree', 'Nuvem', 'Japi', 'Procanine', 'Labcon', 'Seachem',
     ];
     $norm = normalizarTexto($titulo);
     foreach ($marcas as $m) {
@@ -203,7 +208,57 @@ function classificarProduto(array $p, array $pesos): array
         $cluster = 'higiene-e-cuidados';
         $kwMain = contemTermo($norm, ['lavavel']) ? 'tapete higiênico lavável' : 'tapete higiênico para cachorro';
         $kwSec = ['tapete higiênico para pet', 'onde comprar tapete higiênico barato'];
-    } elseif (contemTermo($norm, ['shampoo', 'condicionador', 'tosa', 'maquina de tosa', 'rasqueadeira', 'tira pelos', 'removedor de pelos', 'cortador de unha', 'eliminador de odores', 'eliminador de odor', 'lenco umedecido', 'herbalvet', 'limpa lagrima', 'limpa orelha', 'perfume pet'])) {
+    } elseif (contemTermo($norm, ['tunel', 'nicho', 'nichos', 'prateleira gato', 'prateleira para gato', 'gatificacao', 'ponte gato'])) {
+        $sub = 'tuneis-e-nichos';
+        $cluster = 'produtos-para-gatos';
+        $kwMain = contemTermo($norm, ['tunel']) ? 'túnel para gatos' : 'nichos para gatos';
+        $kwSec = ['brinquedos para gatos', 'acessórios para gatos de apartamento'];
+        $tipoPet = 'gato';
+    } elseif (contemTermo($norm, ['cercado', 'grade portao', 'portao pet', 'barreira seguranca', 'chiqueirinho pet'])) {
+        $sub = 'cercados';
+        $cluster = 'transporte-e-viagem-pet';
+        $kwMain = 'cercado para cachorro';
+        $kwSec = ['produtos para cachorro'];
+    } elseif (contemTermo($norm, ['caixa de transporte', 'caixa transporte', 'mochila transporte', 'mochila panoramica', 'mochila espacial', 'bolsa transporte', 'assento carro', 'capa banco carro', 'cinto seguranca pet', 'carrinho pet', 'mala viagem pet'])) {
+        if ($tipoPet === 'gato' || contemTermo($norm, ['mochila gato', 'mochila para gato'])) {
+            $sub = 'mochilas-transporte';
+            $cluster = 'transporte-e-viagem-pet';
+            $kwMain = 'mochila para transportar gato';
+            $kwSec = ['caixa de transporte para gatos', 'produtos para gatos'];
+        } elseif ($tipoPet === 'cao' || contemTermo($norm, ['cinto seguranca', 'capa banco', 'assento carro'])) {
+            $sub = 'transporte';
+            $cluster = 'transporte-e-viagem-pet';
+            $kwMain = 'caixa de transporte para cachorro';
+            $kwSec = ['produtos para cachorro'];
+        } else {
+            $sub = 'transporte-e-viagem';
+            $cluster = 'transporte-e-viagem-pet';
+            $kwMain = 'caixa de transporte para cachorro';
+            $kwSec = ['acessórios para pet'];
+        }
+    } elseif (contemTermo($norm, ['roupa', 'roupinha', 'moletom', 'capa de chuva', 'vestido', 'casaco', 'bandana', 'laco pet', 'lacos pet', 'sapatinho', 'fantasia', 'gravata pet', 'oculos pet', 'meia pet', 'pijama pet'])) {
+        if ($tipoPet === 'cao') {
+            $sub = 'roupas';
+            $cluster = 'roupas-e-acessorios-pet';
+            $kwMain = 'roupa para cachorro';
+            $kwSec = ['acessórios para pet'];
+        } else {
+            $sub = 'roupas-e-acessorios';
+            $cluster = 'roupas-e-acessorios-pet';
+            $kwMain = 'roupa para cachorro';
+            $kwSec = ['acessórios para pet'];
+        }
+    } elseif (contemTermo($norm, ['soprador', 'secador pet', 'mesa tosa', 'tesoura tosa', 'maquina de tosa', 'maquina tosa', 'desembolador', 'shampoo 5l', 'shampoo 5 litros', 'galao 5l', 'kit banho e tosa', 'groomer'])) {
+        $sub = 'banho-e-tosa';
+        $cluster = 'banho-e-tosa-profissional';
+        $kwMain = contemTermo($norm, ['tosa']) ? 'máquina de tosa profissional' : 'kit banho e tosa';
+        $kwSec = ['máquina de tosa para cachorro', 'acessórios de higiene pet'];
+    } elseif (contemTermo($norm, ['simparic', 'bravecto', 'nexgard', 'frontline', 'seresto', 'revolution', 'advocate', 'credeli', 'vermifugo', 'drontal', 'milbemax', 'endogard', 'canex', 'antipulgas', 'carrapaticida', 'suplemento', 'probiotico', 'omega 3', 'condroitina', 'colirio', 'pomada cicatrizante', 'colar elizabetano', 'roupa cirurgica'])) {
+        $sub = 'saude-e-bem-estar';
+        $cluster = 'saude-e-bem-estar-pet';
+        $kwMain = contemTermo($norm, ['antipulgas', 'simparic', 'bravecto', 'nexgard']) ? 'antipulgas para cachorro' : 'produtos para cachorro';
+        $kwSec = ['produtos para pet'];
+    } elseif (contemTermo($norm, ['shampoo', 'condicionador', 'tosa', 'rasqueadeira', 'tira pelos', 'removedor de pelos', 'cortador de unha', 'eliminador de odores', 'eliminador de odor', 'lenco umedecido', 'herbalvet', 'limpa lagrima', 'limpa orelha', 'perfume pet'])) {
         $sub = 'higiene-e-cuidados';
         $cluster = 'higiene-e-cuidados';
         $kwMain = contemTermo($norm, ['tosa']) ? 'máquina de tosa para cachorro'
@@ -212,7 +267,7 @@ function classificarProduto(array $p, array $pesos): array
             : (contemTermo($norm, ['unha']) ? 'cortador de unha pet' : 'shampoo para cachorro')));
         $kwSec = ['acessórios de higiene pet', 'produtos para limpeza pet'];
     } elseif (contemTermo($norm, ['cama', 'caminha', 'colchonete', 'almofada pet', 'toca iglu', 'rede gato'])) {
-        $sub = ($tipoPet === 'gato') ? 'gatos' : 'camas';
+        $sub = 'camas';
         $cluster = ($tipoPet === 'gato') ? 'produtos-para-gatos' : 'produtos-para-cachorros';
         $kwMain = ($tipoPet === 'gato') ? 'cama para gatos' : 'cama para cachorro';
         $kwSec = ['melhores camas para cachorro custo-benefício', 'acessórios para pet'];
@@ -232,14 +287,13 @@ function classificarProduto(array $p, array $pesos): array
         $kwMain = 'coleira para cachorro';
         $kwSec = ['peitoral para cachorro', 'acessórios para pet'];
     } elseif (contemTermo($norm, ['petisco', 'petiscos', 'bifinho', 'biscoito', 'ossinho', 'snack', 'churu', 'pate'])) {
-        $sub = ($tipoPet === 'gato') ? 'racoes' : 'petiscos';
-        $cluster = 'alimentacao-pet';
+        $sub = ($tipoPet === 'gato') ? 'saches' : 'petiscos';
+        $cluster = ($tipoPet === 'gato') ? 'produtos-para-gatos' : 'alimentacao-pet';
         $kwMain = ($tipoPet === 'gato') ? 'sachê para gatos' : 'petiscos para cachorro';
         $kwSec = ['biscoitos para cachorro', 'ração para cachorro em promoção'];
     } elseif (contemTermo($norm, ['racao', 'racoes', 'sache', 'saches'])) {
-        $sub = ($tipoPet === 'gato') ? 'racoes' : 'racoes';
         if ($tipoPet === 'gato') {
-            $sub = 'racoes';
+            $sub = contemTermo($norm, ['sache', 'saches']) ? 'saches' : 'racoes';
             $cluster = 'produtos-para-gatos';
             $kwMain = contemTermo($norm, ['sache', 'saches']) ? 'sachê para gatos' : 'ração para gatos castrados';
         } else {
@@ -249,7 +303,7 @@ function classificarProduto(array $p, array $pesos): array
         }
         $kwSec = ['ração para gatos barata', 'ração premium para cachorro'];
     } elseif (contemTermo($norm, ['comedouro', 'bebedouro', 'tigela', 'pote'])) {
-        $sub = 'alimentacao';
+        $sub = ($tipoPet === 'cao') ? 'comedouros' : 'alimentacao';
         $cluster = 'alimentacao-pet';
         $kwMain = contemTermo($norm, ['lento']) ? 'comedouro lento para cachorro'
             : (contemTermo($norm, ['elevado']) ? 'comedouro elevado pet' : 'comedouro para cachorro');
@@ -261,26 +315,58 @@ function classificarProduto(array $p, array $pesos): array
         $kwSec = ($tipoPet === 'gato') ? ['brinquedos interativos para gatos', 'túnel para gatos'] : ['brinquedos interativos para cachorro'];
     }
 
-    // Fallback por categoria_id existente
+    // Fallback por categoria_slug / categoria_id existente (12 categorias)
     if ($sub === null) {
-        if ($catId === 1) {
+        $catSlug = (string) ($p['categoria_slug'] ?? '');
+        if ($catSlug === 'roupas-e-acessorios-pet') {
+            $sub = ($tipoPet === 'cao') ? 'roupas' : 'roupas-e-acessorios';
+            $cluster = 'roupas-e-acessorios-pet';
+            $kwMain = 'roupa para cachorro';
+        } elseif ($catSlug === 'transporte-e-viagem-pet') {
+            $sub = ($tipoPet === 'gato') ? 'mochilas-transporte' : (($tipoPet === 'cao') ? 'transporte' : 'transporte-e-viagem');
+            $cluster = 'transporte-e-viagem-pet';
+            $kwMain = 'caixa de transporte para cachorro';
+        } elseif ($catSlug === 'tecnologia-pet') {
+            $sub = 'tecnologia-pet';
+            $cluster = 'tecnologia-pet';
+            $kwMain = 'acessórios inteligentes para pets';
+        } elseif ($catSlug === 'banho-e-tosa-profissional') {
+            $sub = 'banho-e-tosa';
+            $cluster = 'banho-e-tosa-profissional';
+            $kwMain = 'kit banho e tosa';
+        } elseif ($catSlug === 'aves-e-passaros') {
+            $sub = 'aves';
+            $cluster = 'aves';
+            $kwMain = 'produtos para aves';
+            if ($tipoPet === 'todos') $tipoPet = 'aves';
+        } elseif ($catSlug === 'aquarismo-e-peixes') {
+            $sub = 'aquarismo';
+            $cluster = 'aquarismo';
+            $kwMain = 'produtos para aquário';
+            if ($tipoPet === 'todos') $tipoPet = 'aquarismo';
+        } elseif ($catSlug === 'roedores-e-pequenos-animais') {
+            $sub = 'roedores';
+            $cluster = 'outros-animais';
+            $kwMain = 'produtos para roedores';
+            if ($tipoPet === 'todos') $tipoPet = 'roedores';
+        } elseif ($catId === 1 || $catSlug === 'alimentacao-e-petiscos') {
             $sub = 'alimentacao';
             $cluster = 'alimentacao-pet';
             $kwMain = 'acessórios para alimentação pet';
-        } elseif ($catId === 2) {
+        } elseif ($catId === 2 || $catSlug === 'higiene-e-cuidados') {
             $sub = 'higiene-e-cuidados';
             $cluster = 'higiene-e-cuidados';
             $kwMain = 'acessórios de higiene pet';
-        } elseif ($catId === 3) {
-            $sub = ($tipoPet === 'gato') ? 'gatos' : 'cachorros';
-            $cluster = ($tipoPet === 'gato') ? 'produtos-para-gatos' : 'produtos-para-cachorros';
-            $kwMain = ($tipoPet === 'gato') ? 'produtos para gatos' : 'produtos para cachorro';
-        } elseif ($catId === 4) {
+        } elseif ($catId === 3 || $catSlug === 'saude-e-bem-estar') {
+            $sub = 'saude-e-bem-estar';
+            $cluster = 'saude-e-bem-estar-pet';
+            $kwMain = 'produtos para pet';
+        } elseif ($catId === 4 || $catSlug === 'camas-e-passeio') {
             $sub = ($tipoPet === 'gato') ? 'gatos' : 'camas';
             $cluster = ($tipoPet === 'gato') ? 'produtos-para-gatos' : 'produtos-para-cachorros';
             $kwMain = ($tipoPet === 'gato') ? 'produtos para gatos' : 'cama para cachorro';
         } else {
-            $sub = ($tipoPet === 'gato') ? 'brinquedos' : 'brinquedos';
+            $sub = 'brinquedos';
             $cluster = ($tipoPet === 'gato') ? 'produtos-para-gatos' : 'produtos-para-cachorros';
             $kwMain = 'brinquedos para pet';
         }

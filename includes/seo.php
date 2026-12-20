@@ -94,6 +94,13 @@ function titleCategoria(array $cat, int $pagina = 1): string
         'saude-e-bem-estar' => 'Saúde Pet: Antipulgas e Cuidados na Shopee',
         'camas-e-passeio' => 'Camas, Arranhadores e Passeio Pet na Shopee',
         'brinquedos-pet' => 'Brinquedos para Cães e Gatos na Shopee',
+        'roupas-e-acessorios-pet' => 'Roupas e Acessórios Pet na Shopee',
+        'transporte-e-viagem-pet' => 'Caixa de Transporte e Viagem Pet na Shopee',
+        'tecnologia-pet' => 'Tecnologia Pet: Comedouros e Câmeras na Shopee',
+        'banho-e-tosa-profissional' => 'Banho e Tosa: Máquinas e Kits na Shopee',
+        'aves-e-passaros' => 'Aves e Pássaros: Gaiolas e Rações na Shopee',
+        'aquarismo-e-peixes' => 'Aquarismo: Filtros, Bombas e Rações na Shopee',
+        'roedores-e-pequenos-animais' => 'Roedores: Gaiolas, Feno e Acessórios na Shopee',
     ];
     $base = $map[$cat['slug']] ?? ($cat['nome'] . ' em Oferta na Shopee');
     if ($pagina > 1) $base .= " — Página {$pagina}";
@@ -280,6 +287,34 @@ function faqPorCategoria(string $slug): array
             ['q' => 'Qual mordedor é mais resistente?', 'a' => 'Mordedores de borracha densa ou nylon são os mais resistentes. Escolha pelo porte e força da mordida, e troque se soltar pedaços.'],
             ['q' => 'Catnip funciona em todos os gatos?', 'a' => 'Não. Nem todos os gatos respondem geneticamente ao catnip. Teste em pequena quantidade primeiro.'],
             ['q' => 'Brinquedo recheável ajuda no tédio?', 'a' => 'Sim, brinquedo recheável estimula o faro, gasta energia mental e ajuda na rotina de cães que ficam em casa.'],
+        ],
+        'roupas-e-acessorios-pet' => [
+            ['q' => 'Como escolher o tamanho da roupa pet?', 'a' => 'Meça a circunferência do tórax, o pescoço e o comprimento do dorso do animal, comparando com a tabela de medidas do vendedor.'],
+            ['q' => 'Todo cachorro precisa de roupa no frio?', 'a' => 'Cães de pelo curto, filhotes, idosos e de pequeno porte costumam sentir mais frio e se beneficiam de roupas leves e confortáveis.'],
+        ],
+        'transporte-e-viagem-pet' => [
+            ['q' => 'Como transportar cachorro e gato com segurança no carro?', 'a' => 'Use caixa de transporte afivelada ao cinto ou peitoral com cinto de segurança pet — nunca prenda o cinto na coleira de pescoço.'],
+            ['q' => 'Mochila panorâmica serve para qualquer gato?', 'a' => 'Serve bem para gatos de porte pequeno/médio em trajetos curtos, desde que tenha boa ventilação e sombra.'],
+        ],
+        'tecnologia-pet' => [
+            ['q' => 'Comedouro automático funciona sem energia?', 'a' => 'Muitos modelos possuem compartimento para pilhas de backup caso falte energia. Confira esse recurso na descrição antes da compra.'],
+            ['q' => 'Fonte de água automática precisa de filtro?', 'a' => 'Sim. Os filtros de carvão ativado e esponja mantêm a água limpa e devem ser trocados conforme recomendação do fabricante.'],
+        ],
+        'banho-e-tosa-profissional' => [
+            ['q' => 'Qual a diferença entre soprador e secador pet?', 'a' => 'O soprador remove o excesso de água da pelagem com ar forte e pouco calor, agilizando a secagem; o secador finaliza e modela os pelos.'],
+            ['q' => 'Shampoo em galão precisa ser diluído?', 'a' => 'A maioria dos shampoos profissionais indica fator de diluição (ex.: 1:4 ou 1:10) no rótulo — siga sempre a instrução do fabricante.'],
+        ],
+        'aves-e-passaros' => [
+            ['q' => 'Qual tamanho de gaiola para calopsita?', 'a' => 'A gaiola deve permitir que a ave abra completamente as asas sem tocar nas grades e tenha poleiros de diferentes espessuras.'],
+            ['q' => 'Ração extrusada substitui sementes?', 'a' => 'A ração extrusada oferece nutrição mais balanceada. A transição alimentar deve ser gradual e orientada por veterinário de silvestres.'],
+        ],
+        'aquarismo-e-peixes' => [
+            ['q' => 'Como dimensionar o filtro do aquário?', 'a' => 'Em geral, recomenda-se uma vazão entre 5x e 10x o volume total do aquário por hora, combinando filtragem mecânica e biológica.'],
+            ['q' => 'Peixe betta precisa de filtro e aquecedor?', 'a' => 'Sim, aquário com filtragem suave, água tratada com anticloro e temperatura estável entre 25°C e 28°C melhora muito o bem-estar do betta.'],
+        ],
+        'roedores-e-pequenos-animais' => [
+            ['q' => 'Roda de exercício com grade pode machucar hamster?', 'a' => 'Sim. Prefira rodas de superfície fechada e diâmetro adequado para não curvar a coluna nem prender as patinhas.'],
+            ['q' => 'Coelhos e porquinhos-da-índia precisam de feno?', 'a' => 'Sim. O feno fresco ajuda na digestão e no desgaste contínuo dos dentes desses animais herbívoros.'],
         ],
     ];
     return $map[$slug] ?? [

@@ -40,6 +40,10 @@ try {
     foreach ($pdo->query("SELECT id, slug FROM seo_clusters") as $r) {
         $clusterMap[$r['slug']] = (int) $r['id'];
     }
+    $catSlugById = [];
+    foreach ($pdo->query("SELECT id, slug FROM categorias") as $r) {
+        $catSlugById[(int) $r['id']] = (string) $r['slug'];
+    }
 
     // Classifica lote de produtos não classificados ou atualizados nas últimas 24h
     $rows = $pdo->query("
@@ -59,6 +63,7 @@ try {
 
     $processados = 0;
     foreach ($rows as $p) {
+        $p['categoria_slug'] = $catSlugById[(int) $p['categoria_id']] ?? '';
         $c = classificarProduto($p, $pesos);
         $cid = $clusterMap[$c['cluster_slug']] ?? null;
         $stUpd->execute([

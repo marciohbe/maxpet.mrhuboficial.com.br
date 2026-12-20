@@ -70,8 +70,8 @@ RewriteRule ^gatos/([a-z0-9-]+)/?$ index.php?rota=hub&path=/gatos/$1 [L,QSA]
 RewriteRule ^gatos/pagina/([0-9]+)/?$ index.php?rota=hub&path=/gatos&pagina=$1 [L,QSA]
 RewriteRule ^gatos/?$ index.php?rota=hub&path=/gatos [L,QSA]
 
-RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao)/pagina/([0-9]+)/?$ index.php?rota=hub&path=/$1&pagina=$2 [L,QSA]
-RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao)/?$ index.php?rota=hub&path=/$1 [L,QSA]
+RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao|roupas-e-acessorios|transporte-e-viagem|banho-e-tosa|saude-e-bem-estar)/pagina/([0-9]+)/?$ index.php?rota=hub&path=/$1&pagina=$2 [L,QSA]
+RewriteRule ^(aves|aquarismo|roedores|tecnologia-pet|higiene-e-cuidados|alimentacao|roupas-e-acessorios|transporte-e-viagem|banho-e-tosa|saude-e-bem-estar)/?$ index.php?rota=hub&path=/$1 [L,QSA]
 
 # --- Coleções comerciais ---
 RewriteRule ^ofertas/ate-(50|100|200)/pagina/([0-9]+)/?$ index.php?rota=colecao&colecao=ofertas&faixa=$1&pagina=$2 [L,QSA]
